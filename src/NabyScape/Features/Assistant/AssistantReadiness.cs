@@ -14,6 +14,7 @@ internal sealed partial class AssistantRuntime
     internal static string ConnectionIdentity(AssistantProvider p)=>string.Join("\n",p.Id,p.Backend,p.Protocol,p.BaseUrl,p.Model);
     internal AssistantSetupReadiness Setup=>setupCache??=AssessSetup();
     private void SetupChanged(){setupCache=null;Notify();}
+    internal void SpeechCredentialChanged(){StopSession();SetupChanged();}
     private void SpeechSetupChanged()=>Dispatch(SetupChanged);
     internal void RecordConnectionCheck(AssistantProvider provider,bool success,string detail)
     {
@@ -41,7 +42,7 @@ internal sealed partial class AssistantRuntime
             bool configured=provider!=null && !string.IsNullOrWhiteSpace(provider.RealtimeUrl) && !string.IsNullOrWhiteSpace(provider.RealtimeModel);
             speech=new(configured,false,configured?"Saved · voice not tested":"Choose a voice connection",configured?"The saved realtime model is "+provider!.RealtimeModel+". Start a conversation to connect; the microphone is off until then.":"Choose automatic local speech, your own models, or a realtime provider. Voice is optional.");
         }
-        else if(!text.Configured)speech=new(false,false,"A chat model is still needed","Local speech listens and speaks on this PC. An API provider or Hermes generates the reply.");
+        else if(!text.Configured)speech=new(false,false,"A chat model is still needed","Select a chat model to supply the answers for this voice.");
         else if(local.Managed)
         {
             try
@@ -56,10 +57,12 @@ internal sealed partial class AssistantRuntime
         {
             try
             {
-                LocalAssistantVoice.Endpoint(local.AsrUrl);if(local.TtsEngine!="Windows voice")LocalAssistantVoice.Endpoint(local.TtsUrl);
-                speech=new(true,false,"External speech configured","Start your local services and use Check local speech services in Voice setup. Saving an address does not start or verify a model.");
+                SpeechProviders.Validate(local,SpeechKeys);
+                speech=SpeechProviders.UsesCloud(local)
+                    ?new(true,false,"Cloud speech configured",SpeechProviders.Disclosure(local)+" Use Check audio to verify the selected providers.")
+                    :new(true,false,"External speech configured","Start your local services and use Check local speech services in Voice setup. Saving an address does not start or verify a model.");
             }
-            catch(Exception){speech=new(false,false,"Check local service addresses","Use valid localhost addresses for listening and speaking in Voice setup.");}
+            catch(Exception){speech=new(false,false,"Check speech setup","Check local addresses, selected providers, speech keys and cloud permission in Voice setup.");}
         }
         return new(text,speech);
     }

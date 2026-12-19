@@ -108,6 +108,48 @@ internal static class AssistantVoiceTests
             Assert(AssistantVoiceSession.ValidateEndpoint("wss://provider.example/realtime?model=configured-model", "configured-model", false).AbsolutePath == "/realtime");
             Assert(AssistantVoiceSession.Protocols.SequenceEqual(new[] { "OpenAIRealtime", "GeminiLive" }));
         });
+        SpeechProviderTests.Run(test);
+        foreach(string protocol in AssistantVoiceSession.Protocols)
+        {
+            RunAsync("One-reply wake "+protocol+" waits for playback and blocks further microphone uploads",async () =>
+            {
+                var socket=new Socket();var audio=new Audio();await using var voice=new AssistantVoiceSession(()=>socket,()=>audio);
+                int completed=0;voice.ReplyPlayed+=()=>Interlocked.Increment(ref completed);
+                await Start(voice,Provider(protocol));
+                audio.Queued=1000;
+                if(protocol=="GeminiLive")
+                    socket.Push("{\"serverContent\":{\"modelTurn\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/pcm;rate=24000\",\"data\":\"AAAAAA==\"}}]},\"turnComplete\":true}}");
+                else
+                {
+                    socket.Push("{\"type\":\"response.created\"}");
+                    socket.Push("{\"type\":\"response.output_audio.delta\",\"item_id\":\"audio-1\",\"delta\":\"AAAAAA==\"}");
+                    socket.Push("{\"type\":\"response.done\",\"response\":{\"status\":\"completed\"}}");
+                }
+                await Until(()=>audio.Added==4);
+                await Task.Delay(270);int sent=socket.Payloads().Length;
+                audio.Capture!(new byte[1600]);await Task.Delay(80);
+                Assert(completed==0 && socket.Payloads().Length==sent);
+                audio.Queued=0;await Until(()=>Volatile.Read(ref completed)==1);
+                audio.Capture!(new byte[1600]);await Task.Delay(60);
+                Assert(completed==1 && socket.Payloads().Length==sent);await voice.Stop();
+            });
+            RunAsync("One-reply wake "+protocol+" ignores tool-only turns and cannot rearm after Stop",async () =>
+            {
+                var socket=new Socket();var audio=new Audio();await using var voice=new AssistantVoiceSession(()=>socket,()=>audio);
+                int completed=0;voice.ReplyPlayed+=()=>Interlocked.Increment(ref completed);
+                await Start(voice,Provider(protocol));var call=await ReceiveCall(voice,socket,"test-action");
+                await Task.Delay(250);Assert(completed==0);
+                await voice.SendToolResult(call,"done",default);
+                audio.Queued=500;
+                if(protocol=="GeminiLive")socket.Push("{\"serverContent\":{\"outputTranscription\":{\"text\":\"hello\"},\"turnComplete\":true}}");
+                else
+                {
+                    socket.Push("{\"type\":\"response.output_text.done\",\"text\":\"hello\"}");
+                    socket.Push("{\"type\":\"response.done\",\"response\":{\"status\":\"completed\"}}");
+                }
+                await Task.Delay(100);await voice.Stop();audio.Queued=0;await Task.Delay(250);Assert(completed==0);
+            });
+        }
         RunAsync("Voice requires configured supported protocol model and voice", async () =>
         {
             var socket = new Socket(); var audio = new Audio(); await using var voice = new AssistantVoiceSession(() => socket, () => audio);

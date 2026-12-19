@@ -117,7 +117,9 @@ internal sealed partial class LocalAssistantVoice
         try
         {
             await Task.WhenAll(Guard(Produce),Guard(SynthesizeAll),Guard(PlayAll));token.ThrowIfCancellationRequested();
-            Report(asrMs+clock.ElapsedMilliseconds);Status?.Invoke(splitter.Truncated?"Listening · the full long reply is available in chat.":"Listening locally…");
+            Report(asrMs+clock.ElapsedMilliseconds);
+            if(ReplyPlayed is { } finished){replyComplete=true;finished();return;}
+            Status?.Invoke(splitter.Truncated?"Listening · the full long reply is available in chat.":SpeechProviders.ListeningStatus(options));
         }
         catch(Exception ex)
         {

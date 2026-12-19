@@ -81,6 +81,7 @@ public sealed partial class App : Application
     internal void FlushPreferenceEditors()=>overlay?.FlushPreferenceEditors();
     // Countdown completions route through the shared notification manager.
     internal void OpenVoice()=>overlay?.OpenFeaturePage("voice");
+    internal void CloseWakePanel(){if(overlay is { IsExpanded:true,ActivePage:"voice" })overlay.Collapse();}
     public event Action? SettingsChanged;
     public event Action? Updated;
     internal RuntimeChange CurrentUpdate {get;private set;}=RuntimeChange.All;

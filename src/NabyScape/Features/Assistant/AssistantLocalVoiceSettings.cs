@@ -31,7 +31,7 @@ internal sealed partial class AssistantProviderSettings
         var choices=new Grid{Margin=new(0,0,0,18)};choices.ColumnDefinitions.Add(new());choices.ColumnDefinitions.Add(new());
         var choiceButtons=new System.Collections.Generic.List<Button>();
         string[] titles={"Online provider","On this PC","External server","My model files"};
-        string[] captions={"Use a realtime voice API","Install voices matched to your hardware","Connect an existing speech service","Import models you already have"};
+        string[] captions={"Use a realtime voice API","Install voices matched to your hardware","Mix local or cloud speech services","Import models you already have"};
         for(int i=0;i<4;i++)
         {
             if(i%2==0)choices.RowDefinitions.Add(new(){Height=GridLength.Auto});int index=i;
@@ -49,13 +49,14 @@ internal sealed partial class AssistantProviderSettings
         var tier=new ComboBox{ItemsSource=new[]{"Light · CPU","Balanced · CPU / GPU","Quality · about 8 GB VRAM"},SelectedItem=options.Tier};Label(local,"Hardware template",tier);
         var info=UI.Text("Templates are starting points, not hardware guarantees. Speech services run separately and use additional RAM/VRAM. A local chat model shares that budget.",10,UI.Muted);local.Children.Add(info);
         var advanced=new StackPanel();
-        var asrProtocol=new ComboBox{ItemsSource=new[]{"WhisperCpp","OpenAI-compatible"},SelectedItem=options.AsrProtocol};Label(advanced,"ASR server type",asrProtocol);
+        var asrProtocol=new ComboBox{ItemsSource=new[]{"WhisperCpp","OpenAI-compatible","Groq","OpenAI","ElevenLabs"},SelectedItem=options.AsrProtocol};Label(local,"Listening service",asrProtocol);
         var languageHint=new ComboBox{IsEditable=true,ItemsSource=new[]{"auto","en","id","es","ja","ko","fr","de","it","pt","zh","ru","uk"},Text=options.AsrLanguage};
-        Label(advanced,"Listening language · auto or two-letter code",languageHint);
+        Label(local,"Listening language · auto or two-letter code",languageHint);
         var asrUrl=UI.Input("Local ASR URL",options.AsrUrl);Label(advanced,"ASR base URL · localhost",asrUrl);
-        var asrModel=new ComboBox{IsEditable=true,IsTextSearchEnabled=true,StaysOpenOnEdit=true,ItemsSource=new[]{"tiny","base","small","medium","large-v3-turbo"},Text=options.AsrModel};Label(local,"Listening model · choose or paste an ASR model ID",asrModel);UI.Named(asrModel,"Local ASR model");
-        local.Children.Add(UI.Text("Suggested model names; this list does not mean they are installed. The model must match the one loaded by your local server.",10,UI.Muted));
-        var tts=new ComboBox{ItemsSource=new[]{"Windows voice","Kokoro / compatible","Piper / compatible"},SelectedItem=options.TtsEngine};Label(local,"Text-to-speech engine",tts);
+        var listeningModel=new StackPanel();local.Children.Add(listeningModel);
+        var asrModel=new ComboBox{IsEditable=true,IsTextSearchEnabled=true,StaysOpenOnEdit=true,ItemsSource=new[]{"tiny","base","small","medium","large-v3-turbo"},Text=options.AsrModel};Label(listeningModel,"Listening model · choose or paste an ASR model ID",asrModel);UI.Named(asrModel,"Local ASR model");
+        listeningModel.Children.Add(UI.Text("Suggested model names; this list does not mean they are installed. The model must match the one loaded by your local server.",10,UI.Muted));
+        var tts=new ComboBox{ItemsSource=new[]{"Windows voice","Kokoro / compatible","Piper / compatible","ElevenLabs"},SelectedItem=options.TtsEngine};Label(local,"Text-to-speech engine",tts);
         var ttsUrl=UI.Input("Local TTS URL",options.TtsUrl);Label(advanced,"TTS base URL · localhost",ttsUrl);
         var speechModels=new StackPanel();local.Children.Add(speechModels);
         var ttsModel=new ComboBox{IsEditable=true,IsTextSearchEnabled=true,StaysOpenOnEdit=true,ItemsSource=new[]{"kokoro"},Text=options.TtsModel};Label(speechModels,"Speaking model · paste the ID from your TTS server",ttsModel);UI.Named(ttsModel,"Local TTS model");
@@ -64,7 +65,17 @@ internal sealed partial class AssistantProviderSettings
         var windowsHelp=UI.Text("Uses your default installed Windows SAPI voice. No TTS server is needed. Voice and language availability depends on Windows.",10,UI.Muted);local.Children.Add(windowsHelp);
         var silence=new Slider{Minimum=400,Maximum=2000,Value=Math.Clamp(options.SilenceMs,400,2000),TickFrequency=100,IsSnapToTickEnabled=true};Label(advanced,"Pause before sending · milliseconds",silence);
         var sensitivity=new Slider{Minimum=.003,Maximum=.1,Value=Math.Clamp(options.Sensitivity,.003,.1)};Label(advanced,"Speech threshold · lower for a quiet microphone",sensitivity);
-        void TtsFields(){bool enabled=tts.SelectedIndex!=0;ttsUrl.IsEnabled=enabled;speechModels.Visibility=enabled?Visibility.Visible:Visibility.Collapsed;windowsHelp.Visibility=enabled?Visibility.Collapsed:Visibility.Visible;}
+        var applyCloud=CloudSpeechFields(local,options,asrProtocol,tts);
+        bool HostedAsr()=>asrProtocol.SelectedItem is "Groq" or "OpenAI" or "ElevenLabs";
+        bool HostedTts()=>tts.SelectedItem is "ElevenLabs";
+        void TtsFields()
+        {
+            bool server=tts.SelectedIndex!=0 && !HostedTts();
+            asrUrl.IsEnabled=!HostedAsr();listeningModel.Visibility=HostedAsr()?Visibility.Collapsed:Visibility.Visible;
+            ttsUrl.IsEnabled=server;speechModels.Visibility=server?Visibility.Visible:Visibility.Collapsed;
+            windowsHelp.Visibility=tts.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;
+        }
+        asrProtocol.SelectionChanged+=(_,_)=>TtsFields();
         tts.SelectionChanged+=(_,_)=>TtsFields();TtsFields();
         tier.SelectionChanged+=(_,_)=>
         {
@@ -72,7 +83,7 @@ internal sealed partial class AssistantProviderSettings
             else{asrProtocol.SelectedItem="OpenAI-compatible";asrUrl.Text="http://127.0.0.1:8178/v1/";asrModel.Text=tier.SelectedIndex==1?"small":"large-v3-turbo";tts.SelectedItem="Kokoro / compatible";ttsUrl.Text="http://127.0.0.1:8880/v1/";ttsModel.Text="kokoro";voice.Text="af_heart";}
         };
         local.Children.Add(new Expander{Header="Server addresses & microphone tuning",Content=advanced,Margin=new(0,12,0,10)});
-        local.Children.Add(UI.Text("2 · Start your local speech service",14));
+        local.Children.Add(UI.Text("2 · Prepare the selected services",14));
         var setupHelp=UI.Text("",11,UI.Muted);setupHelp.Margin=new(0,7,0,8);local.Children.Add(setupHelp);
         void SetupHelp()
         {
@@ -80,15 +91,21 @@ internal sealed partial class AssistantProviderSettings
             setupHelp.Text=asrProtocol.SelectedItem as string=="WhisperCpp"
                 ?"Install whisper.cpp and download the matching multilingual model. Run whisper-server with that model on port 8080. Choosing a model here does not change the model loaded by whisper.cpp. For the exportable Python option, change ASR server type to OpenAI-compatible and URL to http://127.0.0.1:8178/v1/."
                 :"Save the ASR server template below. In your Python environment, run:\npython -m pip install faster-whisper fastapi python-multipart uvicorn\npython naby-local-asr.py --model "+modelId+" --device cpu --compute-type int8\nThe model downloads on first use. A compatible CUDA setup can use --device cuda --compute-type int8_float16. Restart the server when changing its model.";
-            if(tts.SelectedIndex!=0)setupHelp.Text+="\nStart your TTS server separately. It must provide /audio/speech with WAV output; a standalone model file or Piper executable is not a server.";
+            if(HostedAsr())setupHelp.Text="Audio will be transcribed by "+asrProtocol.SelectedItem+". No local ASR server is needed.";
+            if(HostedTts())setupHelp.Text+=" The selected ElevenLabs voice will read replies.";
+            else if(tts.SelectedIndex!=0)setupHelp.Text+="\nStart your TTS server separately. It must provide /audio/speech with WAV output; a standalone model file or Piper executable is not a server.";
         }
         asrModel.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent,new TextChangedEventHandler((_,_)=>SetupHelp()));asrProtocol.SelectionChanged+=(_,_)=>SetupHelp();tts.SelectionChanged+=(_,_)=>SetupHelp();SetupHelp();
-        local.Children.Add(AssistantWindow.Pill("Save local ASR server template…",SaveLocalServer));p.Children.Add(local);
+        var template=AssistantWindow.Pill("Save local ASR server template…",SaveLocalServer);local.Children.Add(template);p.Children.Add(local);
+        void ToggleTemplate()=>template.Visibility=HostedAsr()?Visibility.Collapsed:Visibility.Visible;
+        asrProtocol.SelectionChanged+=(_,_)=>ToggleTemplate();ToggleTemplate();
         local.Children.Add(UI.Text("3 · Check services, then save",14));
         local.Children.Add(AssistantWindow.Pill("Check local speech services",async()=>
         {
             try
             {
+                if(HostedAsr() || HostedTts())
+                {speechStatus.Text="Save voice setup, then use Check audio for the selected services. This local check sent nothing.";return;}
                 speechStatus.Text="Checking local speech services…";
                 using var api=new HttpClient(AssistantTransport.CreateHandler()){Timeout=TimeSpan.FromSeconds(10)};
                 var asr=LocalAssistantVoice.Endpoint(asrUrl.Text.Trim());
@@ -111,9 +128,9 @@ internal sealed partial class AssistantProviderSettings
             try
             {
                 var current=ai.Options.LocalVoice;var next=new AssistantLocalVoiceOptions{Enabled=mode.SelectedIndex==2,Managed=false,OwnModels=false,OwnAsrEngine=current.OwnAsrEngine,OwnAsrPath=current.OwnAsrPath,OwnTtsEngine=current.OwnTtsEngine,OwnTtsPath=current.OwnTtsPath,OwnSpeaker=current.OwnSpeaker,ManagedAsr=current.ManagedAsr,ManagedTts=current.ManagedTts,ManagedGpu=current.ManagedGpu,SpeechPreference=current.SpeechPreference,SpeechLanguage=current.SpeechLanguage,Tier=tier.SelectedItem as string??"Light · CPU",AsrProtocol=asrProtocol.SelectedItem as string??"WhisperCpp",AsrUrl=asrUrl.Text.Trim(),AsrModel=asrModel.Text.Trim(),AsrLanguage=languageHint.Text.Trim(),TtsEngine=tts.SelectedItem as string??"Windows voice",TtsUrl=ttsUrl.Text.Trim(),TtsModel=ttsModel.Text.Trim(),Voice=voice.Text.Trim(),SilenceMs=(int)silence.Value,Sensitivity=sensitivity.Value};
-                next.StreamReplies=current.StreamReplies;
-                if(next.Enabled){LocalAssistantVoice.Endpoint(next.AsrUrl);if(next.TtsEngine!="Windows voice")LocalAssistantVoice.Endpoint(next.TtsUrl);if(next.AsrModel.Length>160 || next.TtsModel.Length>160 || next.Voice.Length>160)throw new InvalidOperationException("Model and voice IDs must be at most 160 characters.");}
-                ai.Options.LocalVoice=next;if(!SaveConfiguration("Voice setup")){speechStatus.Text=status.Text;return;}speechStatus.Text="Voice setup saved. Open Voice mode and choose Start conversation.";
+                next.StreamReplies=current.StreamReplies;applyCloud(next);
+                if(next.Enabled){SpeechProviders.Validate(next,ai.SpeechKeys);if(next.AsrModel.Length>160 || next.TtsModel.Length>160 || next.Voice.Length>160)throw new InvalidOperationException("Model and voice IDs must be at most 160 characters.");}
+                ai.Options.LocalVoice=next;if(!SaveConfiguration("Voice setup")){ai.Options.LocalVoice=current;speechStatus.Text=status.Text;return;}speechStatus.Text="Voice setup saved. Open Voice mode and choose Start conversation.";
             }
             catch(Exception ex){speechStatus.Text=ex.Message;}
         },true);p.Children.Add(saveVoice);void SaveVisibility()=>saveVoice.Visibility=mode.SelectedIndex==1?Visibility.Collapsed:Visibility.Visible;mode.SelectionChanged+=(_,_)=>SaveVisibility();SaveVisibility();

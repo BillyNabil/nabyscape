@@ -43,7 +43,7 @@ internal sealed class AssistantWakeWord
                 {
                     var phrases=phrase.Equals("Hey Naby",StringComparison.OrdinalIgnoreCase)?new[]{phrase,"Hey Nabi","Hey Nabby","Hey Navy"}:new[]{phrase};
                     var grammar=new Grammar(new GrammarBuilder(new Choices(phrases)){Culture=selected.Culture}){Name="Naby wake phrase"};candidate.LoadGrammar(grammar);
-                    candidate.SpeechRecognized+=(_,e)=>{if(version!=Volatile.Read(ref generation) || !listening || e.Result.Confidence<Math.Clamp(options.Confidence,.55,.95) || Interlocked.CompareExchange(ref fired,1,0)!=0)return;listening=false;detected();};
+                    candidate.SpeechRecognized+=(_,e)=>{if(version!=Volatile.Read(ref generation) || !listening || e.Result.Confidence<AssistantWakeOptions.Threshold(options.Confidence) || Interlocked.CompareExchange(ref fired,1,0)!=0)return;listening=false;detected();};
                     candidate.RecognizeCompleted+=(_,e)=>{if(version==Volatile.Read(ref generation) && listening){listening=false;failed(e.Error==null?"Wake listening stopped. Resume it to listen again.":"Windows speech recognition stopped. Check the microphone and selected speech language, then resume wake listening.");}};
                     if(version!=Volatile.Read(ref generation)){candidate.Dispose();return;}
                     if(string.IsNullOrEmpty(microphoneId))candidate.SetInputToDefaultAudioDevice();

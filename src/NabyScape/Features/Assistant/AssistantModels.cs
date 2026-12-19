@@ -50,6 +50,8 @@ internal sealed class AssistantWakeOptions
     public string Phrase {get;set;}="Hey Naby";
     public string RecognizerId {get;set;}="";
     public double Confidence {get;set;}=.72;
+    public bool SingleReply {get;set;}
+    internal static double Threshold(double value)=>double.IsFinite(value)?Math.Clamp(value,.40,.95):.72;
 }
 
 internal sealed record AssistantTool(string Name,string Description,JsonElement Parameters);

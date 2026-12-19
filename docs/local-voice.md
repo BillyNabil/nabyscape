@@ -94,6 +94,8 @@ Full paths are saved in the local assistant settings. Moving/removing model file
 
 ## External servers: manual setup
 
+These instructions cover loopback services. For the optional Groq, OpenAI and ElevenLabs connections in builds from main, see [Direct cloud speech](assistant.md#direct-cloud-speech-on-main).
+
 For **External ASR + TTS · advanced**, choose a hardware template, then select or paste a **Listening model**, **Text-to-speech engine**, **Speaking model**, and **Voice**. These suggestions are not an inventory of installed server models. Server URLs and pause/sensitivity controls are in **Server addresses & microphone tuning**.
 
 Follow the displayed server instructions, choose **Check local speech services**, then **Save voice setup**. The ASR model ID must match the server's loaded model. Changing a model ID here does not download or switch server weights.
@@ -137,7 +139,7 @@ Set Naby's ASR model to the same ID. See [faster-whisper prerequisites](https://
 - **Kokoro / compatible** uses a separately running [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) service. Default base `http://127.0.0.1:8880/v1/`, model `kokoro`, voice `af_heart`. Naby requests WAV at `/audio/speech`.
 - **Piper / compatible** requires an HTTP server providing the same WAV endpoint. A standalone Piper executable is not an HTTP service.
 
-URLs must be localhost or loopback. No speech-server key is sent. **Check local speech services** checks reachability only; it does not activate a microphone, prove model accuracy, or synthesize audio.
+Editable URLs must be localhost or loopback. No speech-server key is sent to these addresses. **Check local speech services** checks reachability only; it does not activate a microphone, prove model accuracy, or synthesize audio.
 
 ## Conversation and visuals
 

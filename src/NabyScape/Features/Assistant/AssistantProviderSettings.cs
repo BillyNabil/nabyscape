@@ -64,7 +64,7 @@ Label(providerLibrary,"Saved connection to edit",list);chatPage.Children.Add(new
         Content=page;
         Reload();RefreshEnabled();SelectSetupSection("Overview");InitializeDraftFeedback();RefreshDraftFeedback();
     }
-    internal void ClearSecrets(){key.Clear();hermesPassword?.Clear();}
+    internal void ClearSecrets(){key.Clear();hermesPassword?.Clear();foreach(var password in speechPasswords)password.Clear();}
     private static void Label(Panel page,string title,UIElement control)
     {var label=UI.Text(title,13,UI.Muted);label.Margin=new(0,12,0,5);page.Children.Add(label);if(control is Control c){c.MinHeight=40;if(System.Windows.Automation.AutomationProperties.GetName(c).Length==0)UI.Named(c,title);}page.Children.Add(control);}
     private AssistantProvider? editorProvider;

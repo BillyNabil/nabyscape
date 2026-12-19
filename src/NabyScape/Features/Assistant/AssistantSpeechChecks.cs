@@ -14,7 +14,7 @@ internal sealed partial class AssistantProviderSettings
     private Action? testSelectedMicrophone;
     private FrameworkElement SpeechChecks()
     {
-        var body=new StackPanel();body.Children.Add(UI.Text("Tests use your saved setup. Microphone tests record four seconds on this PC; transcription is sent only to your configured speech service, never to the chat model. Play sample speaks a fixed sentence. Nothing is added to chat or saved as an audio file.",11,UI.Muted));
+        var body=new StackPanel();body.Children.Add(UI.Text("Tests use your saved setup. Microphone check stays on this PC. Transcription sends four seconds of audio to the saved recognizer. Play sample sends a fixed sentence to the saved voice. Cloud requests may incur charges. Nothing is added to chat or saved as an audio file.",11,UI.Muted));
         var feedback=UI.Text("Not tested on this visit.",11,UI.Muted);Accessibility.Live(feedback);var actions=new WrapPanel();CancellationTokenSource? pending=null;
         async Task Run(string kind)
         {
@@ -27,7 +27,7 @@ internal sealed partial class AssistantProviderSettings
                 await ai.WaitForMicrophoneRelease();pending.Token.ThrowIfCancellationRequested();
                 foreach(Button button in actions.Children)button.IsEnabled=button.Content?.ToString()=="Cancel test";
                 var options=JsonSerializer.Deserialize<AssistantLocalVoiceOptions>(JsonSerializer.Serialize(ai.Options.LocalVoice))!;
-                await using var test=new LocalAssistantVoice(options,(_,_,_,_)=>throw new InvalidOperationException("Speech checks cannot send chat."),ai.Speech,ai.Options.MicrophoneId);
+                await using var test=new LocalAssistantVoice(options,(_,_,_,_)=>throw new InvalidOperationException("Speech checks cannot send chat."),ai.Speech,ai.Options.MicrophoneId,ai.SpeechKeys);
                 feedback.Text=kind=="sample"?"Preparing the saved speaking voice…":"Microphone on for four seconds. Say a short sentence.";
                 feedback.Text=await test.Check(kind,message=>Dispatcher.BeginInvoke(()=>{if(pending is {IsCancellationRequested:false})feedback.Text=message;}),pending.Token);Feedback(feedback.Text);
             }
@@ -60,16 +60,10 @@ internal sealed partial class LocalAssistantVoice
         if(captureError!=null)throw new IOException("The microphone stopped. Check Windows microphone permissions.",captureError);
         if(captured.Length==0 || peak<.003)return "Microphone opened, but no audible input was detected. Check your input device and volume, then retry.";
         if(kind=="microphone")return "Microphone checked · audio detected. Transcription and speaking were not tested. Microphone is now off.";
+        if(!SpeechProviders.HasSpeech(captured.ToArray(),options.Sensitivity))return "No clear speech detected. No audio was sent.";
         status("Microphone off · testing the saved listening model…");await PrepareCheck(true,status,token);
         using var wav=new MemoryStream();using(var writer=new WaveFileWriter(new IgnoreDisposeStream(wav),new WaveFormat(16000,16,1))){byte[] pcm=captured.ToArray();writer.Write(pcm,0,pcm.Length);}
-        string text;
-        if(options.Managed && AssistantOwnSpeech.Asr(options).Native)text=await managed!.Recognize(wav.ToArray(),token);
-        else
-        {
-            using var form=new MultipartFormDataContent();var audio=new ByteArrayContent(wav.ToArray());audio.Headers.ContentType=new MediaTypeHeaderValue("audio/wav");form.Add(audio,"file","sample.wav");form.Add(new StringContent("json"),"response_format");bool cpp=options.AsrProtocol=="WhisperCpp";AddRecognitionFields(form,options);
-            using var response=await client.PostAsync(new Uri(Endpoint(options.AsrUrl),cpp?"inference":"audio/transcriptions"),form,token);if(!response.IsSuccessStatusCode)throw new IOException("Listening check: "+await AssistantTransport.Failure(response,null,token));
-            using var json=JsonDocument.Parse(await AssistantTransport.ReadBounded(response,65536,token));text=json.RootElement.TryGetProperty("text",out var value)?value.GetString()??"":"";
-        }
+        string text=await Transcribe(wav.ToArray(),token);
         return string.IsNullOrWhiteSpace(text)?"Listening model replied but recognized no words. Try speaking clearly or choose another model.":"Transcription checked: “"+text[..Math.Min(240,text.Length)].Trim()+"”. This sample was not sent to chat.";
     }
     private async Task PrepareCheck(bool listening,Action<string> status,CancellationToken token)

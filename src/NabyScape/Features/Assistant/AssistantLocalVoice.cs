@@ -37,16 +37,25 @@ internal sealed class AssistantLocalVoiceOptions
     public string TtsUrl {get;set;}="http://127.0.0.1:8880/v1/";
     public string TtsModel {get;set;}="kokoro";
     public string Voice {get;set;}="af_heart";
+    public bool CloudSpeechConsent {get;set;}
+    public string ElevenVoiceId {get;set;}="";
+    public string ElevenModel {get;set;}="eleven_multilingual_v2";
+    public double ElevenStability {get;set;}=.50;
+    public double ElevenSimilarity {get;set;}=.75;
+    public double ElevenStyle {get;set;}
+    public bool ElevenSpeakerBoost {get;set;}=true;
+    public double ElevenSpeed {get;set;}=1;
     public double Sensitivity {get;set;}=.018;
     public int SilenceMs {get;set;}=800;
     public bool StreamReplies {get;set;}=true;
 }
 
-// Speech is either an installed native pack owned by this session, or an external local service.
+// Local packs, loopback speech services and explicitly selected cloud speech providers.
 internal sealed partial class LocalAssistantVoice : IAssistantVoice
 {
     private readonly AssistantLocalVoiceOptions options;
     private readonly string microphoneId;
+    private readonly IAssistantKeys speechKeys;
     private readonly Func<string,Func<string,CancellationToken,Task>,Action<string>,CancellationToken,Task<string>> reply;
     private readonly object captureGate=new();
     private readonly MemoryStream utterance=new();
@@ -59,7 +68,8 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
     private Task activeTurn=Task.CompletedTask;
     private bool heard;
     private int quiet,voiced,processing,stopped,disposed;
-    private volatile bool connected;
+    private volatile bool connected,replyComplete;
+    internal event Action? ReplyPlayed;
     public bool Connected=>connected;
     internal bool Processing=>Volatile.Read(ref processing)!=0;
     internal event Action<AssistantState>? Phase;
@@ -68,8 +78,8 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
     public event Action<float,bool>? Level;
     public event Action<string,string>? Transcript {add{}remove{}}
     public event Action<AssistantCall>? ToolCall {add{}remove{}}
-    internal LocalAssistantVoice(AssistantLocalVoiceOptions options,Func<string,Func<string,CancellationToken,Task>,Action<string>,CancellationToken,Task<string>> reply,AssistantSpeechInstall? assets=null,string microphoneId="")
-    {this.microphoneId=microphoneId;this.options=JsonSerializer.Deserialize<AssistantLocalVoiceOptions>(JsonSerializer.Serialize(options))!;this.reply=reply;this.assets=assets;}
+    internal LocalAssistantVoice(AssistantLocalVoiceOptions options,Func<string,Func<string,CancellationToken,Task>,Action<string>,CancellationToken,Task<string>> reply,AssistantSpeechInstall? assets=null,string microphoneId="",IAssistantKeys? speechKeys=null)
+    {this.speechKeys=speechKeys??new AssistantMemoryKeys();this.microphoneId=microphoneId;this.options=JsonSerializer.Deserialize<AssistantLocalVoiceOptions>(JsonSerializer.Serialize(options))!;this.reply=reply;this.assets=assets;}
     internal static Uri Endpoint(string value)
     {
         var uri=AssistantTransport.ValidateEndpoint(value);
@@ -83,19 +93,19 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
         {
             managed=new AssistantManagedSpeech(assets??throw new IOException("Managed speech is unavailable."),options);await managed.Start(message=>Status?.Invoke(message),sessionToken);sessionToken.ThrowIfCancellationRequested();if(managed.AsrUrl!=null){options.AsrProtocol="WhisperCpp";options.AsrUrl=managed.AsrUrl.AbsoluteUri;}
         }
-        else{Endpoint(options.AsrUrl);if(options.TtsEngine!="Windows voice")Endpoint(options.TtsUrl);}
+        else SpeechProviders.Validate(options,speechKeys);
         sessionToken.ThrowIfCancellationRequested();audio=new(microphoneId);connected=true;
         try{audio.Start(16000,Capture,(peak,speaking)=>{if(connected && Processing)Level?.Invoke(peak,speaking);},()=>Fail("The local voice audio device stopped. End voice and check Windows sound settings."));}
         catch{connected=false;audio.Dispose();audio=null;throw;}
-        Phase?.Invoke(AssistantState.Listening);Status?.Invoke("Listening locally · speak, then pause. ASR/TTS stay on this PC; chat uses the selected chat provider.");
+        Phase?.Invoke(AssistantState.Listening);Status?.Invoke(SpeechProviders.ListeningStatus(options));
     }
     private void Capture(byte[] data)
     {
-        if(!connected || Processing)return;float peak=AssistantVoiceAudio.Peak(data,data.Length);Level?.Invoke(peak,false);
+        if(!connected || replyComplete || Processing)return;float peak=AssistantVoiceAudio.Peak(data,data.Length);Level?.Invoke(peak,false);
         byte[]? turn=null;
         lock(captureGate)
         {
-            if(!connected || Processing)return;
+            if(!connected || replyComplete || Processing)return;
             if(peak>=Math.Clamp(options.Sensitivity,.003,.15)){heard=true;quiet=0;voiced++;}
             else if(heard)quiet+=data.Length*1000/32000;
             if(!heard)return;
@@ -112,8 +122,8 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
     {
         if(settings.AsrProtocol!="WhisperCpp")form.Add(new StringContent(settings.AsrModel),"model");
         // Keep managed whisper.cpp packs on their own automatic detection setting.
-        var language=settings.Managed?"auto":(settings.AsrLanguage??"").Trim().Split('-','_')[0].ToLowerInvariant();
-        if(settings.Managed || (language.Length==2 && language.All(char.IsAsciiLetter)))
+        var language=settings.Managed?"auto":SpeechProviders.Language(settings.AsrLanguage);
+        if(language.Length>0)
             form.Add(new StringContent(language),"language");
     }
     private async Task Recognize(byte[] pcm)
@@ -121,29 +131,32 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
         var token=sessionToken;bool failed=false;
         try
         {
+            if(!SpeechProviders.HasSpeech(pcm,options.Sensitivity))
+            {Status?.Invoke("No clear speech detected. No audio was sent.");return;}
             Phase?.Invoke(AssistantState.Thinking);Status?.Invoke("Transcribing speech…");var recognitionClock=System.Diagnostics.Stopwatch.StartNew();
             using var wav=new MemoryStream();using(var writer=new WaveFileWriter(new IgnoreDisposeStream(wav),new WaveFormat(16000,16,1)))writer.Write(pcm,0,pcm.Length);
-            string text;
-            if(options.Managed && AssistantOwnSpeech.Asr(options).Native)text=await managed!.Recognize(wav.ToArray(),token);
-            else
-            {
-            using var form=new MultipartFormDataContent();var file=new ByteArrayContent(wav.ToArray());file.Headers.ContentType=new MediaTypeHeaderValue("audio/wav");form.Add(file,"file","voice.wav");form.Add(new StringContent("json"),"response_format");
-            bool cpp=options.AsrProtocol=="WhisperCpp";
-            AddRecognitionFields(form,options);
-            using var request=new HttpRequestMessage(HttpMethod.Post,new Uri(Endpoint(options.AsrUrl),cpp?"inference":"audio/transcriptions")){Content=form};
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromMinutes(2));
-            using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
-            if(!response.IsSuccessStatusCode)throw new IOException("Local ASR: "+await AssistantTransport.Failure(response,null,deadline.Token));
-            using var json=JsonDocument.Parse(await AssistantTransport.ReadBounded(response,65536,deadline.Token));
-            text=json.RootElement.TryGetProperty("text",out var item)?item.GetString()?.Trim()??"":"";
-            }
+            string text=await Transcribe(wav.ToArray(),deadline.Token);
             if(text.Length==0){Status?.Invoke("No speech recognized. Try again or adjust microphone sensitivity.");return;}
             await Turn(text[..Math.Min(8000,text.Length)],token,recognitionClock.ElapsedMilliseconds);
         }
-        catch(OperationCanceledException) when(!token.IsCancellationRequested && connected){failed=true;Fail("Speech recognition timed out. Choose a lighter listening model or check your local service, then start voice again.");}
+        catch(OperationCanceledException) when(!token.IsCancellationRequested && connected){failed=true;Fail("Speech recognition timed out. Check the selected speech service, then start voice again.");}
         catch(OperationCanceledException){}
-        catch(Exception ex){failed=true;if(connected)Fail("Voice stopped. "+(ex is HttpRequestException?"Local speech service is unavailable. Check its port in Voice settings, then start voice again.":ex.Message));}
-        finally{Interlocked.Exchange(ref processing,0);if(connected){Level?.Invoke(0,false);Phase?.Invoke(failed?AssistantState.Error:AssistantState.Listening);}}
+        catch(Exception ex){failed=true;if(connected)Fail("Voice stopped. "+(ex is HttpRequestException?"Speech service unavailable. Check the selected speech provider and connection.":ex.Message));}
+        finally{Interlocked.Exchange(ref processing,0);if(connected && !replyComplete){Level?.Invoke(0,false);Phase?.Invoke(failed?AssistantState.Error:AssistantState.Listening);}}
+    }
+    private async Task<string> Transcribe(byte[] wav,CancellationToken token)
+    {
+        if(options.Managed && AssistantOwnSpeech.Asr(options).Native)return await managed!.Recognize(wav,token);
+        using var request=SpeechProviders.Recognition(options,speechKeys,wav);
+        using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
+        if(!response.IsSuccessStatusCode)
+        {
+            if(SpeechProviders.CloudListening(options))throw SpeechProviders.ServiceError(options.AsrProtocol,response);
+            throw new IOException("Local ASR: "+await AssistantTransport.Failure(response,null,token));
+        }
+        using var json=JsonDocument.Parse(await AssistantTransport.ReadBounded(response,65536,token));
+        return json.RootElement.TryGetProperty("text",out var item)?item.GetString()?.Trim()??"":"";
     }
     private async Task<byte[]> Synthesize(string spoken,CancellationToken cancellationToken)
     {
@@ -153,6 +166,14 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
             byte[] pcm;
             if(options.Managed && AssistantOwnSpeech.Tts(options).Id!="windows")pcm=ConvertWav(await managed!.Speak(spoken,token));
             else if(options.TtsEngine=="Windows voice" || options.Managed)pcm=await WindowsSpeech(spoken,token);
+            else if(SpeechProviders.CloudVoice(options))
+            {
+                using var request=SpeechProviders.Synthesis(options,speechKeys,spoken);
+                using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
+                SpeechProviders.RequireAudio(response);
+                pcm=await AssistantTransport.ReadBounded(response,24000*2*120,token);
+                if(pcm.Length<2 || pcm.Length%2!=0)throw new IOException("ElevenLabs returned incomplete PCM audio.");
+            }
             else
             {
                 var body=new{model=options.TtsModel,input=spoken,voice=options.Voice,response_format="wav",stream=false};

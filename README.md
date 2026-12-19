@@ -10,7 +10,7 @@ NabyScape brings music controls, everyday tools and an optional AI companion int
 
 [**Try the island in your browser**](https://nabyscape.vercel.app/#experience) · [Search the guide](https://nabyscape.vercel.app/docs/) · [Watch the Windows tour](https://nabyscape.vercel.app/#film)
 
-**On main since 2.27.0** · The desktop source adds optional fullscreen hover blocking, clipboard expiry, all-language lyric search, continuous wheel navigation and mixer filtering by output. It also refreshes late album covers and supports language hints for external speech recognition. These changes are available to [build from source](#build--verify). The published packages remain at 2.27.0. [How to use the new settings](docs/guide.md#changes-on-main-after-2270).
+**On main since 2.27.0** · The desktop source adds optional fullscreen hover blocking, clipboard expiry, all-language lyric search, continuous wheel navigation and mixer filtering by output. It also refreshes late album covers, follows word-level karaoke timing and adds [optional cloud speech and single-reply wake sessions](docs/assistant.md#direct-cloud-speech-on-main). These changes are available to [build from source](#build--verify). The published packages remain at 2.27.0. [How to use the new settings](docs/guide.md#changes-on-main-after-2270).
 
 ## Your music, within reach
 

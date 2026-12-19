@@ -67,7 +67,8 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
         internal IAssistantVoiceAudio? Audio;
         internal Task Reader = Task.CompletedTask, Sender = Task.CompletedTask;
         internal CancellationTokenRegistration Registration;
-        internal bool Connected, Ended, ResponseActive, IgnoreAudio;
+        internal bool Connected, Ended, ResponseActive, IgnoreAudio, ReplyContent, Finishing;
+        internal int TurnGeneration;
         internal string AudioItem = "";
         internal string? Failure;
         internal int AudioIndex, AudioStart, OutputBytes;
@@ -80,6 +81,7 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
     { this.socketFactory = socketFactory; this.audioFactory = audioFactory; this.halfDuplex = halfDuplex; }
     internal bool HalfDuplex => halfDuplex;
     public bool Connected { get { lock (gate) return current?.Connected == true; } }
+    internal event Action? ReplyPlayed;
     public event Action<string, string>? Transcript;
     public event Action<string>? Status;
     public event Action<AssistantCall>? ToolCall;
@@ -321,7 +323,7 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
         lock (gate)
         {
             if (!Active(s)) return;
-            if (bytes.Length == 0 || bytes.Length > 9600 || (bytes.Length & 1) != 0) return;
+            if (s.Finishing || bytes.Length == 0 || bytes.Length > 9600 || (bytes.Length & 1) != 0) return;
             // Half-duplex: drop frames while Naby is audible; nothing is buffered for later upload.
             echo = !s.Gate.AllowMicrophone(Environment.TickCount64, s.Audio?.QueuedMilliseconds ?? 0);
             if (!echo && s.Input.Writer.TryWrite(bytes)) return;
@@ -398,7 +400,7 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
         {
             if (!Active(s) || s.IgnoreAudio || s.Audio == null) return;
             if (item != "" && s.AudioItem != item) { s.AudioItem = item; s.AudioIndex = index; s.AudioStart = s.OutputBytes / 48; }
-            if (s.Audio.Append(pcm)) { s.OutputBytes = checked(s.OutputBytes + pcm.Length); s.Gate.Speaking(Environment.TickCount64); return; }
+            if (s.Audio.Append(pcm)) { if(pcm.Length>0)s.ReplyContent=true; s.OutputBytes = checked(s.OutputBytes + pcm.Length); s.Gate.Speaking(Environment.TickCount64); return; }
         }
         // An exceptionally long/fast reply may exhaust the bounded playback queue.
         // Interrupt only that reply; the microphone and session remain usable.
@@ -422,6 +424,8 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
                 if (e.TryGetProperty("response", out var finished) && Str(finished, "status") == "completed")
                     foreach (var call in ready) Emit(s, () => ToolCall?.Invoke(call));
                 else CancelPending(s, ready.Select(call => call.Id));
+                if(ready.Length==0 && finished.ValueKind==JsonValueKind.Object && Str(finished,"status")=="completed")CompleteReply(s);
+                else s.ReplyContent=false;
                 break;
             case "response.output_audio.delta":
                 await Audio(s, Str(e, "delta"), Str(e, "item_id"), e.TryGetProperty("content_index", out var ix) ? ix.GetInt32() : 0).ConfigureAwait(false); break;
@@ -447,6 +451,7 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
             if (!s.Gemini && s.AudioItem != "") events.Add(JsonSerializer.Serialize(new { type = "conversation.item.truncate", item_id = s.AudioItem, content_index = s.AudioIndex, audio_end_ms = played }));
             s.Audio?.Clear(); s.Gate.Cleared(); s.AudioItem = ""; s.AudioStart = 0; s.OutputBytes = 0; s.IgnoreAudio = !s.Gemini;
             s.AssistantText.Clear(); s.ReadyCalls.Clear(); s.ResponseActive = false;
+            s.ReplyContent=false;s.Finishing=false;s.TurnGeneration++;
         }
         CancelPending(s);
         return events;
@@ -483,7 +488,7 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
                         if (Str(data, "mimeType") != "audio/pcm;rate=24000") throw new InvalidDataException();
                         await Audio(s, Str(data, "data")).ConfigureAwait(false);
                     }
-            if (Flag(content, "turnComplete")) { Flush(s, "user", s.UserText); Flush(s, "assistant", s.AssistantText); s.IgnoreAudio = false; }
+            if (Flag(content, "turnComplete")) { Flush(s, "user", s.UserText); Flush(s, "assistant", s.AssistantText); if(!Flag(content,"interrupted") && !e.TryGetProperty("toolCall",out _))CompleteReply(s); s.IgnoreAudio = false; }
         }
         if (e.TryGetProperty("toolCall", out var calls) && calls.TryGetProperty("functionCalls", out var functions))
         {
@@ -495,7 +500,41 @@ internal sealed class AssistantVoiceSession : IAssistantVoice
     private static void AppendText(StringBuilder builder, string text)
     { if (builder.Length + text.Length > 128 * 1024) throw new InvalidDataException(); builder.Append(text); }
     private void Flush(Session s, string role, StringBuilder builder) { string text = builder.ToString(); builder.Clear(); FinalText(s, role, text); }
-    private void FinalText(Session s, string role, string text) { CheckText(text); if (!string.IsNullOrWhiteSpace(text)) Emit(s, () => Transcript?.Invoke(role, text)); }
+    private void FinalText(Session s, string role, string text)
+    {
+        CheckText(text);if(string.IsNullOrWhiteSpace(text))return;
+        if(role=="assistant")s.ReplyContent=true;
+        Emit(s,()=>Transcript?.Invoke(role,text));
+    }
+    private void CompleteReply(Session s)
+    {
+        if(ReplyPlayed==null)return;
+        lock(gate)
+        {
+            if(!Active(s) || s.Finishing || !s.ReplyContent || s.Pending.Count!=0 || s.IgnoreAudio)return;
+            s.ReplyContent=false;s.Finishing=true;
+            _=AfterPlayback(s,s.TurnGeneration,s.Cancel.Token);
+        }
+    }
+    private async Task AfterPlayback(Session s,int generation,CancellationToken token)
+    {
+        // Provider completion can precede playback by several seconds.
+        try
+        {
+            while(true)
+            {
+                await Task.Delay(40,token).ConfigureAwait(false);
+                lock(gate)
+                {
+                    if(!Active(s) || generation!=s.TurnGeneration)return;
+                    if((s.Audio?.QueuedMilliseconds??0)==0)break;
+                }
+            }
+            await Task.Delay(160,token).ConfigureAwait(false);
+            Emit(s,()=>{if(s.Finishing && generation==s.TurnGeneration)ReplyPlayed?.Invoke();});
+        }
+        catch(OperationCanceledException) when(token.IsCancellationRequested){}
+    }
     private void Call(Session s, string id, string name, string arguments)
     {
         if (id.Length is 0 or > 200 || name.Length is 0 or > 100 || arguments.Length > 128 * 1024) throw new InvalidDataException();

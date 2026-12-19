@@ -103,7 +103,7 @@ public static class NabyScapeUninstallCredentials {
         try {
             for(int i=0;i<count;i++) {
                 var entry=(Credential)Marshal.PtrToStructure(Marshal.ReadIntPtr(list,i*IntPtr.Size),typeof(Credential));
-                if(entry.Type!=1 || !Regex.IsMatch(entry.TargetName,@"^NabyScape/Assistant/[a-fA-F0-9]{32}$"))continue;
+                if(entry.Type!=1 || !Regex.IsMatch(entry.TargetName,@"^NabyScape/Assistant/(?:[a-fA-F0-9]{32}|Speech/(?:Groq|ElevenLabs|OpenAI))$"))continue;
                 if(!Delete(entry.TargetName,1,0) && Marshal.GetLastWin32Error()!=1168)throw new Win32Exception(Marshal.GetLastWin32Error());
             }
         } finally { CredFree(list); }

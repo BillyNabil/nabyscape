@@ -141,6 +141,7 @@ internal static class Diagnostics
 
             if(Environment.GetCommandLineArgs().Contains("--speech-storage-only")){await SpeechStorageDiagnostics.Run(app,overlay,directory,Check);return;}
 
+            if(Environment.GetCommandLineArgs().Contains("--speech-setup-only")){SpeechSetupDiagnostics.Run(app,Check);return;}
             if(Environment.GetCommandLineArgs().Contains("--voice-layout-only")){await VoiceLayoutDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--stability-only")){await StabilityDiagnostics.Run(app,overlay,directory,Check);return;}

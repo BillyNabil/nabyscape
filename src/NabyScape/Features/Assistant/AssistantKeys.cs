@@ -24,10 +24,15 @@ internal sealed class AssistantMemoryKeys : IAssistantKeys
 }
 
 // Generic credentials belong to the current Windows user, never settings/layout JSON.
-internal sealed class AssistantKeys : IAssistantKeys
+internal sealed class AssistantKeys(bool speechOnly=false) : IAssistantKeys
 {
-    private static string Target(string id)
+    private string Target(string id)
     {
+        if(speechOnly)
+        {
+            if(id is not ("Groq" or "ElevenLabs" or "OpenAI"))throw new ArgumentException("Unknown speech provider.");
+            return "NabyScape/Assistant/Speech/"+id;
+        }
         if(id.Length!=32 || !Guid.TryParseExact(id,"N",out _))throw new ArgumentException("Invalid provider identity.");
         return "NabyScape/Assistant/"+id;
     }

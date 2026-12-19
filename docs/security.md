@@ -43,3 +43,5 @@ NabyScape has no account, telemetry or analytics. Private diagnostics stay on yo
 | Links you click (guide, website, donation pages) | Opened in your default browser | Nothing from NabyScape itself |
 
 Notes, tasks, clipboard history, shelf references and settings stay in your Windows profile. API keys are stored in Windows Credential Manager.
+
+Optional [cloud speech](assistant.md#direct-cloud-speech-on-main) on main uses dedicated credentials for fixed HTTPS endpoints. Local voice URLs remain loopback-only. Speech tests can send audio or a sample sentence to the selected provider. Wake phrase recognition stays on the PC. Use **Stop all microphones** to suspend wake listening as well as an active conversation.

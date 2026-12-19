@@ -31,9 +31,9 @@ internal sealed partial class AssistantRuntime
     }
     internal void SaveWakeWord(AssistantWakeOptions options)
     {
-        options.Phrase=AssistantWakeWord.Phrase(options.Phrase);options.Confidence=Math.Clamp(options.Confidence,.55,.95);
+        options.Phrase=AssistantWakeWord.Phrase(options.Phrase);options.Confidence=AssistantWakeOptions.Threshold(options.Confidence);
         if(options.Enabled && !Options.Enabled)throw new InvalidOperationException("Enable AI companion before enabling the wake word.");
-        if(options.Enabled && !WakeVoiceReady())throw new InvalidOperationException("Choose and save a working voice connection before enabling the wake word. Local speech needs a selected chat model; realtime voice needs a model and WebSocket URL.");
+        if(options.Enabled && !WakeVoiceReady())throw new InvalidOperationException("Choose and save a working voice connection before enabling the wake word. Local and external speech need a saved chat model. Realtime voice needs a model and WebSocket URL.");
         var previous=Options.WakeWord;Options.WakeWord=options;
         try{app.Store.Save("assistant",Options);}catch{Options.WakeWord=previous;throw;}
         PauseWake();wakeWanted=options.Enabled;wakeFailed=false;WakeStatus=options.Enabled?"Preparing wake listening…":"Wake word is off. Microphone stays off until you start voice.";Notify();
@@ -74,9 +74,17 @@ internal sealed partial class AssistantRuntime
     {
         if(disposed || version!=wakeVersion || !wakeWanted || !Options.Enabled || SpeechCheckBusy || Speech.Busy || Busy || VoiceConnected)return;
         wakeTriggering=true;int activation=++wakeVersion;wakeClosing=wake.Stop();
-        try{await wakeClosing;if(disposed || !wakeWanted || activation!=wakeVersion)return;app.OpenVoice();await StartVoice();if(wakeWanted && !VoiceConnected){wakeWanted=false;wakeFailed=true;WakeStatus="Voice did not start. Check Voice settings, then resume wake listening.";}}
+        try{await wakeClosing;if(disposed || !wakeWanted || activation!=wakeVersion)return;app.OpenVoice();await StartVoice(fromWake:true);if(wakeWanted && !VoiceConnected){wakeWanted=false;wakeFailed=true;WakeStatus="Voice did not start. Check Voice settings, then resume wake listening.";}}
         catch{wakeWanted=false;wakeFailed=true;WakeStatus="Wake activation failed. Check the microphone and Voice settings.";}
         finally{wakeTriggering=false;Notify();}
+    }
+    private void FinishWakeReply(IAssistantVoice session)
+    {
+        if(disposed || !ReferenceEquals(session,voice))return;
+        // A user pausing wake or stopping all microphones always wins over automatic rearming.
+        if(!wakeWanted){StopSession();return;}
+        app.CloseWakePanel();
+        _=EndVoice();
     }
     internal async Task EndVoice()
     {

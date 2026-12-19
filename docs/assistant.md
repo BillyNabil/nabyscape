@@ -1,4 +1,4 @@
-# Naby AI · local 2.20.0 candidate
+# Naby AI
 
 Naby provides text chat, voice, a reactive character and context from a window or display you choose. AI is optional; island widgets continue working without a provider. No key, subscription or model weights are bundled.
 
@@ -54,13 +54,27 @@ Voice shows the current stage and in-memory **ASR / Reply / TTS** durations. The
 
 When a new reply arrives with the dock closed, a compact panel shows a reactive Naby on the left and reply text on the right, without taking keyboard focus. **Open chat** shows the full answer. **Dismiss reply** closes the panel while voice keeps running. The panel stays during speech, then leaves reading time based on reply length; hover or keyboard focus pauses dismissal. Other notices, hover controls and file drags take priority, and hidden/tucked docks are respected. Replies already shown in an expanded dock are not announced again.
 
+## Direct cloud speech on main
+
+The published 2.27.0 installers predate these presets. In a build from main, open **Settings → Naby AI → Voice → Voice setup → External server**. Chat and speech can use separate providers. A local Hermes chat connection can still use cloud speech.
+
+1. Choose a listening service. **WhisperCpp** and **OpenAI-compatible** use your loopback server. The fixed cloud choices are [Groq Whisper Large v3 Turbo](https://console.groq.com/docs/speech-to-text), [OpenAI gpt-transcribe](https://developers.openai.com/api/docs/guides/speech-to-text) and [ElevenLabs Scribe v2](https://elevenlabs.io/docs/api-reference/speech-to-text/convert).
+2. Leave listening language on **auto** for provider detection. A regional hint such as `es-ES` becomes `es`. Naby omits the automatic language field for external servers. A short energy check skips flat or very quiet recordings before transcription. Background noise can still trigger recognition.
+3. Choose Windows voice, a loopback speech service or [ElevenLabs speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert). For ElevenLabs, enter a voice ID you have permission to use. Select the model, then set stability, similarity boost, style, speaker boost and speed. These settings apply to spoken output. Scribe only transcribes input.
+4. Save each required speech key. The keys have separate entries in Windows Credential Manager from your chat connections. Read the destinations, confirm cloud processing and choose **Save voice setup**. Changing a cloud recipient requires confirmation again.
+5. Open **Check audio** to test transcription and playback separately. Cloud tests and conversations can incur charges. The listening service receives recorded speech, the selected chat provider receives the transcript, and a cloud speaking service receives the reply text. Naby sends speech credentials only to fixed HTTPS endpoints. Editable server URLs remain loopback-only and receive no speech keys.
+
+To stop using cloud speech, end the session, remove the corresponding keys while each service is selected, switch to local services and save. Removing a speech key ends the current session. It does not revoke the key at its provider.
+
 ## Wake word · optional local listening
 
-Open **Options → Voice settings → Wake word · hands-free voice**. Configure and save a voice connection first. Check **Enable wake word on this PC**, keep **Hey Naby** or enter a phrase, choose an installed Windows recognizer and confidence threshold, then **Save & apply wake word**. This is the explicit microphone opt-in. The setting is off by default; ASR/TTS model installation alone does not enable it. A saved opt-in resumes at normal app startup while AI and voice configuration remain enabled. Diagnostic runs never start it.
+Open **Settings → Naby AI → Voice → Wake word**. Configure and save a voice connection first. Check **Enable wake word on this PC**, keep **Hey Naby** or enter a phrase, choose an installed Windows recognizer and confidence threshold, then **Save & apply wake word**. This is the explicit microphone opt-in. The setting is off by default; ASR/TTS model installation alone does not enable it. A saved opt-in resumes at normal app startup while AI and voice configuration remain enabled. Diagnostic runs never start it.
+
+**On main after 2.27.0**, enable **Return to wake listening after one reply** for a single exchange. Naby waits for playback to finish before closing the wake session and rearming. Manual starts and the default wake setting remain continuous. **Stop all microphones** prevents rearming. Confidence defaults to 72% and can be adjusted from 40% to 95%. Below 55%, unintended activations are more likely and could start a billed conversation.
 
 Windows must have a matching SAPI speech-recognition language installed. **Refresh recognizers** only lists installed metadata; **Windows speech settings** opens the language setup page. Installing a local Whisper/Qwen/Moonshine model does not install a Windows recognizer. If no recognizer, microphone or voice configuration is available, the UI explains the issue. The default English phrase accepts a few close pronunciation variants; a custom phrase uses its own grammar. This is phrase recognition, not a trained speaker-verification system.
 
-The listener evaluates a small local grammar; it does not upload or save wake audio. A matching phrase releases the wake microphone, opens the voice widget and starts the selected local or realtime voice connection. Voice audio then follows that selected connection. It does not submit the wake phrase as a chat message. Wait for voice to be ready before speaking the request.
+The listener evaluates a small local grammar; it does not upload or save wake audio. A matching phrase releases the wake microphone, opens the voice widget and starts the selected local, external or realtime voice connection. Voice audio then follows that selected connection. It does not submit the wake phrase as a chat message. Wait for voice to be ready before speaking the request.
 
 The island character and tray tooltip indicate microphone listening, and Voice shows the current wake status. **Options → Pause/Resume wake word** and the tray offer quick controls. End conversation can re-arm wake listening after voice closes and a short cooldown; the voice privacy label explains this. **Stop all microphones**, Stop/Escape in chat, Hide, quitting, screen lock and sleep pause both listeners. After lock or sleep, resume manually. Saving provider configuration also pauses wake listening. Default-device or Windows recognition failures require checking settings and explicitly resuming; there is no retry loop that repeatedly opens the microphone. Wake and voice startup/teardown are serialized to avoid concurrent capture or stale activation after Stop.
 
@@ -115,7 +129,7 @@ Provider connection edits remain drafts until **Save provider**. Switching the e
 
 ### Test voice independently
 
-In **Voice → Test microphone & speech**, **Test microphone** captures four seconds and checks for audible input. **Test transcription** records a short sample and runs the saved local/loopback ASR setup without sending the result to the chat provider. **Play sample** speaks a fixed sentence without starting the microphone. Realtime providers are checked by starting their voice conversation. Tests can load the saved engines, use extra memory and take time; they do not install weights automatically. Use **Cancel test** to stop; leaving the test surface or Stop all microphones cancels it too. Wake listening pauses during these explicit tests.
+In **Voice → Check audio**, **Test microphone** captures four seconds and checks for audible input. **Test transcription** records a short sample and runs the saved listening service without sending the result to the chat provider. **Play sample** speaks a fixed sentence without starting the microphone. If a cloud service is selected, the relevant test sends the sample to that service. Realtime providers are checked by starting their voice conversation. Tests can load the saved engines, use extra memory and take time; they do not install weights automatically. Use **Cancel test** to stop; leaving the test surface or Stop all microphones cancels it too. Wake listening pauses during these explicit tests.
 
 Chat and voice distinguish wake listening, microphone activity and screen sharing. End conversation returns to an enabled wake word; Stop all microphones pauses it. Error controls lead to connection, voice or Windows microphone settings. Hermes tasks are never automatically resent because a request may already have started work.
 
