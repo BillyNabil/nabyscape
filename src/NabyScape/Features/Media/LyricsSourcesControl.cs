@@ -45,10 +45,10 @@ internal sealed class LyricsSourcesControl : StackPanel
         pending?.Cancel();menu.Children.Clear();Heading("Lyrics source");AutomationPropertiesStatus(true);
         Row("Lyric text",app.Settings.LyricsTextMode=="Romaji"?"Japanese Romaji":"Original script",ShowTextChoices);
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
-        string scope=app.Settings.LyricsAllLanguages?"All languages":"English · Japanese · Korean";
-        if(app.Settings.LyricsFolder.Length>0)scope="Local first · "+scope;
-        if(app.Lyrics.LocalOnly)scope="Local files only";
-        Row("Automatic",scope,()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
+        string scope=app.Settings.LyricsAllLanguages?Localization.Text("All languages"):"English · Japanese · Korean";
+        if(app.Settings.LyricsFolder.Length>0)scope=Localization.Format("Local first · {0}",scope);
+        if(app.Lyrics.LocalOnly)scope=Localization.Text("Local files only");
+        Row(Localization.Text("Automatic"),scope,()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
         if(!app.Lyrics.LocalOnly)foreach(string source in LyricsProviders.Names)
         {

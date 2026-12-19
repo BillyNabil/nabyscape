@@ -88,7 +88,7 @@ internal sealed partial class LyricsService : IDisposable
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
         {
-            if(service.LocalOnly)throw new HttpRequestException("Online lyrics are off in Music & sound.");
+            if(service.LocalOnly)throw new HttpRequestException(Localization.Text("Online lyrics are off in Music & sound."));
             return base.SendAsync(request,token);
         }
     }
@@ -142,7 +142,7 @@ internal sealed partial class LyricsService : IDisposable
                 }
                 if(LocalOnly)
                 {
-                    Set(new(Array.Empty<LyricLine>(),folder.Length==0?"Choose a local lyrics folder in Music & sound or import an LRC.":"No matching local lyrics. Try Retry or import an LRC."));
+                    Set(new(Array.Empty<LyricLine>(),folder.Length==0?Localization.Text("Choose a local lyrics folder in Music & sound or import an LRC."):Localization.Text("No matching local lyrics. Retry or import an LRC.")));
                     return;
                 }
                 var match=await FindAutomatic(title,performer,duration,request.Token);

@@ -59,7 +59,7 @@ internal sealed partial class AssistantRuntime
             {
                 SpeechProviders.Validate(local,SpeechKeys);
                 speech=SpeechProviders.UsesCloud(local)
-                    ?new(true,false,"Cloud speech configured",SpeechProviders.Disclosure(local)+" Use Check audio to verify the selected providers.")
+                    ?new(true,false,Localization.Text("Cloud speech configured"),SpeechProviders.Disclosure(local)+" "+Localization.Text("Use Check audio to verify the selected providers."))
                     :new(true,false,"External speech configured","Start your local services and use Check local speech services in Voice setup. Saving an address does not start or verify a model.");
             }
             catch(Exception){speech=new(false,false,"Check speech setup","Check local addresses, selected providers, speech keys and cloud permission in Voice setup.");}

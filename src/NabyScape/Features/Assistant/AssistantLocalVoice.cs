@@ -132,7 +132,7 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
         try
         {
             if(!SpeechProviders.HasSpeech(pcm,options.Sensitivity))
-            {Status?.Invoke("No clear speech detected. No audio was sent.");return;}
+            {Status?.Invoke(Localization.Text("No clear speech detected. No audio was sent."));return;}
             Phase?.Invoke(AssistantState.Thinking);Status?.Invoke("Transcribing speech…");var recognitionClock=System.Diagnostics.Stopwatch.StartNew();
             using var wav=new MemoryStream();using(var writer=new WaveFileWriter(new IgnoreDisposeStream(wav),new WaveFormat(16000,16,1)))writer.Write(pcm,0,pcm.Length);
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromMinutes(2));

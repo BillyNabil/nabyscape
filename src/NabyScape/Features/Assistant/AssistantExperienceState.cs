@@ -17,7 +17,11 @@ internal sealed partial class AssistantRuntime
             if(local.Enabled)
             {
                 if(local.Managed){try{listening=AssistantOwnSpeech.Asr(local).Name;speaking=AssistantOwnSpeech.Tts(local).Name;}catch{listening="Model files need attention";speaking="Open Voice setup";}}
-                else{listening=local.AsrModel;speaking=local.TtsEngine;}
+                else
+                {
+                    listening=SpeechProviders.CloudListening(local)?local.AsrProtocol+" · "+SpeechProviders.ListeningModel(local.AsrProtocol):local.AsrModel;
+                    speaking=SpeechProviders.CloudVoice(local)?"ElevenLabs · "+local.ElevenModel:local.TtsEngine;
+                }
             }
             return "AI replies: "+(Provider?.Name??"Not configured")+"\nListening: "+listening+"\nSpeaking: "+speaking+"\n"+CaptureSummary;
         }

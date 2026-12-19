@@ -35,7 +35,7 @@ internal sealed partial class AssistantProviderSettings
         for(int i=0;i<4;i++)
         {
             if(i%2==0)choices.RowDefinitions.Add(new(){Height=GridLength.Auto});int index=i;
-            var content=new StackPanel();content.Children.Add(UI.Heading(titles[i],15));var caption=UI.Text(captions[i],12,UI.Muted);caption.Margin=new(0,5,0,0);content.Children.Add(caption);
+            var content=new StackPanel();content.Children.Add(UI.Heading(Localization.Text(titles[i]),15));var caption=UI.Caption(captions[i],12,UI.Muted);caption.Margin=new(0,5,0,0);content.Children.Add(caption);
             var button=UI.Button(titles[i],()=>mode.SelectedIndex=index);button.SetBinding(IsEnabledProperty,new System.Windows.Data.Binding("IsEnabled"){Source=mode});button.Content=content;button.HorizontalContentAlignment=HorizontalAlignment.Left;button.Padding=new(16);button.MinHeight=84;button.Margin=new(0,0,i%2==0?10:0,10);button.Tag=new CornerRadius(10);choiceButtons.Add(button);Grid.SetRow(button,i/2);Grid.SetColumn(button,i%2);choices.Children.Add(button);
         }
         UI.Named(choices,"Voice processing location");p.Children.Add(choices);
@@ -44,19 +44,19 @@ internal sealed partial class AssistantProviderSettings
         realtimeHelp.Children.Add(AssistantWindow.Pill("Configure provider",()=>{SelectSetupSection("Chat");connectionEditor.IsExpanded=true;}));p.Children.Add(realtimeHelp);
         var automatic=AutomaticSpeechSettings(mode);p.Children.Add(automatic);var own=OwnSpeechSettings(mode);p.Children.Add(own);
         var local=new StackPanel();
-        void SpeechMode(){for(int i=0;i<choiceButtons.Count;i++){bool selected=i==mode.SelectedIndex;choiceButtons[i].SetResourceReference(Control.BackgroundProperty,selected?"SelectionFill":"ControlFill");if(choiceButtons[i].Content is StackPanel card && card.Children[0] is TextBlock heading)heading.Text=titles[i]+(selected?" · Selected":"");System.Windows.Automation.AutomationProperties.SetHelpText(choiceButtons[i],selected?"Selected voice source":"Choose this voice source");}own.Visibility=mode.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;local.Visibility=mode.SelectedIndex==2?Visibility.Visible:Visibility.Collapsed;automatic.Visibility=mode.SelectedIndex==1?Visibility.Visible:Visibility.Collapsed;realtimeHelp.Visibility=mode.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;}
+        void SpeechMode(){for(int i=0;i<choiceButtons.Count;i++){bool selected=i==mode.SelectedIndex;choiceButtons[i].SetResourceReference(Control.BackgroundProperty,selected?"SelectionFill":"ControlFill");if(choiceButtons[i].Content is StackPanel card && card.Children[0] is TextBlock heading)heading.Text=Localization.Text(titles[i])+(selected?" · Selected":"");System.Windows.Automation.AutomationProperties.SetHelpText(choiceButtons[i],selected?"Selected voice source":"Choose this voice source");}own.Visibility=mode.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;local.Visibility=mode.SelectedIndex==2?Visibility.Visible:Visibility.Collapsed;automatic.Visibility=mode.SelectedIndex==1?Visibility.Visible:Visibility.Collapsed;realtimeHelp.Visibility=mode.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;}
         mode.SelectionChanged+=(_,_)=>SpeechMode();SpeechMode();
         var tier=new ComboBox{ItemsSource=new[]{"Light · CPU","Balanced · CPU / GPU","Quality · about 8 GB VRAM"},SelectedItem=options.Tier};Label(local,"Hardware template",tier);
         var info=UI.Text("Templates are starting points, not hardware guarantees. Speech services run separately and use additional RAM/VRAM. A local chat model shares that budget.",10,UI.Muted);local.Children.Add(info);
         var advanced=new StackPanel();
-        var asrProtocol=new ComboBox{ItemsSource=new[]{"WhisperCpp","OpenAI-compatible","Groq","OpenAI","ElevenLabs"},SelectedItem=options.AsrProtocol};Label(local,"Listening service",asrProtocol);
+        var asrProtocol=new ComboBox{ItemsSource=new[]{"WhisperCpp","OpenAI-compatible","Groq","OpenAI","ElevenLabs"},SelectedItem=options.AsrProtocol};Label(local,Localization.Text("Listening service"),asrProtocol);
         var languageHint=new ComboBox{IsEditable=true,ItemsSource=new[]{"auto","en","id","es","ja","ko","fr","de","it","pt","zh","ru","uk"},Text=options.AsrLanguage};
-        Label(local,"Listening language · auto or two-letter code",languageHint);
+        Label(local,Localization.Text("Listening language · auto or two-letter code"),languageHint);
         var asrUrl=UI.Input("Local ASR URL",options.AsrUrl);Label(advanced,"ASR base URL · localhost",asrUrl);
         var listeningModel=new StackPanel();local.Children.Add(listeningModel);
         var asrModel=new ComboBox{IsEditable=true,IsTextSearchEnabled=true,StaysOpenOnEdit=true,ItemsSource=new[]{"tiny","base","small","medium","large-v3-turbo"},Text=options.AsrModel};Label(listeningModel,"Listening model · choose or paste an ASR model ID",asrModel);UI.Named(asrModel,"Local ASR model");
         listeningModel.Children.Add(UI.Text("Suggested model names; this list does not mean they are installed. The model must match the one loaded by your local server.",10,UI.Muted));
-        var tts=new ComboBox{ItemsSource=new[]{"Windows voice","Kokoro / compatible","Piper / compatible","ElevenLabs"},SelectedItem=options.TtsEngine};Label(local,"Text-to-speech engine",tts);
+        var tts=new ComboBox{ItemsSource=new[]{"Windows voice","Kokoro / compatible","Piper / compatible","ElevenLabs"},SelectedItem=options.TtsEngine};Label(local,Localization.Text("Text-to-speech engine"),tts);
         var ttsUrl=UI.Input("Local TTS URL",options.TtsUrl);Label(advanced,"TTS base URL · localhost",ttsUrl);
         var speechModels=new StackPanel();local.Children.Add(speechModels);
         var ttsModel=new ComboBox{IsEditable=true,IsTextSearchEnabled=true,StaysOpenOnEdit=true,ItemsSource=new[]{"kokoro"},Text=options.TtsModel};Label(speechModels,"Speaking model · paste the ID from your TTS server",ttsModel);UI.Named(ttsModel,"Local TTS model");

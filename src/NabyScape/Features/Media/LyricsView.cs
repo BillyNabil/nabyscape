@@ -142,7 +142,7 @@ public sealed partial class OverlayWindow
         bool compatible=app.Lyrics.CanUse(app.Media);
         bool changed=false;
         if(mediaLyrics!=null){var visible=app.Settings.LyricsEnabled && compatible?Visibility.Visible:Visibility.Collapsed;changed=mediaLyrics.Visibility!=visible;mediaLyrics.Visibility=visible;}
-        if(lyricsButton!=null){lyricsButton.Visibility=compatible?Visibility.Visible:Visibility.Collapsed;lyricsButton.Background=app.Settings.LyricsEnabled?UI.Brush(IslandPalette.SelectionFill(app.Settings)):Brushes.Transparent;lyricsButton.ToolTip=app.Settings.LyricsEnabled?"Hide lyrics":app.Lyrics.LocalOnly?"Show local lyrics":app.Settings.LyricsFolder.Length>0?"Show lyrics · searches local files before online providers":"Show synced lyrics · uses online lyrics providers";System.Windows.Automation.AutomationProperties.SetItemStatus(lyricsButton,app.Settings.LyricsEnabled?"On":"Off");}
+        if(lyricsButton!=null){lyricsButton.Visibility=compatible?Visibility.Visible:Visibility.Collapsed;lyricsButton.Background=app.Settings.LyricsEnabled?UI.Brush(IslandPalette.SelectionFill(app.Settings)):Brushes.Transparent;lyricsButton.ToolTip=Localization.Text(app.Settings.LyricsEnabled?"Hide lyrics":app.Lyrics.LocalOnly?"Show local lyrics":app.Settings.LyricsFolder.Length>0?"Show lyrics · searches local files before online providers":"Show synced lyrics · uses online lyrics providers");System.Windows.Automation.AutomationProperties.SetItemStatus(lyricsButton,app.Settings.LyricsEnabled?"On":"Off");}
         if(changed && mediaLyricsLayout?.IsLoaded==true)ResizeToolPanel();
     }
 }

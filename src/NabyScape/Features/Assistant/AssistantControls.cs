@@ -79,12 +79,13 @@ internal static class AssistantControls
         string text;
         if(voice && ai.Options.LocalVoice.Enabled)
         {
-            var options=ai.Options.LocalVoice;text=Localization.Text(options.OwnModels?"Your local model files":options.Managed?"Installed local speech": "Local ASR & TTS service");
+            var options=ai.Options.LocalVoice;
+            text=SpeechProviders.UsesCloud(options)?SpeechProviders.CloudRoute(options):Localization.Text(options.OwnModels?"Your local model files":options.Managed?"Installed local speech": "Local ASR & TTS service");
         }
         else
         {
             var provider=voice?ai.VoiceProvider:ai.Provider;text=provider==null?"Choose a provider to get started":provider.Name+(provider.Model.Length>0?" · "+provider.Model:"");
         }
-        bool configured=voice && ai.Options.LocalVoice.Enabled || (voice?ai.VoiceProvider:ai.Provider)!=null;label.Text=configured?Localization.Format("Selected: {0}",text):Localization.Text("Choose a provider to get started");label.ToolTip=text;
+        bool configured=voice && ai.Options.LocalVoice.Enabled || (voice?ai.VoiceProvider:ai.Provider)!=null;label.Text=configured?Localization.Format("Selected: {0}",text):Localization.Text("Choose a provider to get started");label.ToolTip=voice && ai.Options.LocalVoice.Enabled && SpeechProviders.UsesCloud(ai.Options.LocalVoice)?SpeechProviders.Disclosure(ai.Options.LocalVoice):text;
     }
 }

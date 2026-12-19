@@ -16,11 +16,17 @@ internal static class SpeechProviders
     internal static bool CloudListening(AssistantLocalVoiceOptions o)=>!o.Managed && o.AsrProtocol is "Groq" or "OpenAI" or "ElevenLabs";
     internal static bool CloudVoice(AssistantLocalVoiceOptions o)=>!o.Managed && o.TtsEngine=="ElevenLabs";
     internal static bool UsesCloud(AssistantLocalVoiceOptions o)=>CloudListening(o) || CloudVoice(o);
+    internal static string ListeningModel(string provider)=>provider switch
+    {
+        "Groq"=>"whisper-large-v3-turbo","OpenAI"=>"gpt-transcribe","ElevenLabs"=>"scribe_v2",
+        _=>throw new InvalidOperationException("Unknown cloud speech provider.")
+    };
+    internal static string CloudRoute(AssistantLocalVoiceOptions o)=>Localization.Format("Cloud speech · {0} → {1}",o.AsrProtocol,o.TtsEngine);
     internal static string Disclosure(AssistantLocalVoiceOptions o)
     {
-        string listening=CloudListening(o)?"Microphone audio goes to "+o.AsrProtocol+".":"Speech recognition uses the service on this PC.";
-        string speaking=CloudVoice(o)?"Reply text goes to ElevenLabs for speech.":"Speech synthesis stays on this PC.";
-        return listening+" "+speaking+" Your selected chat connection processes the transcript.";
+        string listening=CloudListening(o)?Localization.Format("Microphone audio goes to {0}.",o.AsrProtocol):Localization.Text("Speech recognition uses the service on this PC.");
+        string speaking=CloudVoice(o)?Localization.Text("Reply text goes to ElevenLabs for speech."):Localization.Text("Speech synthesis stays on this PC.");
+        return listening+" "+speaking+" "+Localization.Text("Your selected chat connection processes the transcript.");
     }
     internal static string ListeningStatus(AssistantLocalVoiceOptions o)=>UsesCloud(o)
         ?"Microphone on · "+Disclosure(o)
@@ -47,8 +53,8 @@ internal static class SpeechProviders
     }
     private static void RequireKey(AssistantLocalVoiceOptions o,IAssistantKeys keys,string provider)
     {
-        if(!o.CloudSpeechConsent)throw new InvalidOperationException("Confirm cloud speech processing and save voice setup first.");
-        if(!keys.Exists(provider))throw new InvalidOperationException("Save a "+provider+" speech key in Voice setup first.");
+        if(!o.CloudSpeechConsent)throw new InvalidOperationException(Localization.Text("Confirm cloud speech processing and save voice setup first."));
+        if(!keys.Exists(provider))throw new InvalidOperationException(Localization.Format("Save a {0} speech key in Voice setup first.",provider));
     }
     private static void Authorize(HttpRequestMessage request,IAssistantKeys keys,string provider)
     {
@@ -84,7 +90,7 @@ internal static class SpeechProviders
             else
             {
                 Authorize(request,keys,o.AsrProtocol);
-                string model=o.AsrProtocol switch{"Groq"=>"whisper-large-v3-turbo","ElevenLabs"=>"scribe_v2",_=>"gpt-transcribe"};
+                string model=ListeningModel(o.AsrProtocol);
                 form.Add(new StringContent(model),o.AsrProtocol=="ElevenLabs"?"model_id":"model");
                 string hint=Language(o.AsrLanguage);
                 if(hint.Length>0)form.Add(new StringContent(hint),o.AsrProtocol switch

@@ -60,7 +60,7 @@ internal sealed partial class LocalAssistantVoice
         if(captureError!=null)throw new IOException("The microphone stopped. Check Windows microphone permissions.",captureError);
         if(captured.Length==0 || peak<.003)return "Microphone opened, but no audible input was detected. Check your input device and volume, then retry.";
         if(kind=="microphone")return "Microphone checked · audio detected. Transcription and speaking were not tested. Microphone is now off.";
-        if(!SpeechProviders.HasSpeech(captured.ToArray(),options.Sensitivity))return "No clear speech detected. No audio was sent.";
+        if(!SpeechProviders.HasSpeech(captured.ToArray(),options.Sensitivity))return Localization.Text("No clear speech detected. No audio was sent.");
         status("Microphone off · testing the saved listening model…");await PrepareCheck(true,status,token);
         using var wav=new MemoryStream();using(var writer=new WaveFileWriter(new IgnoreDisposeStream(wav),new WaveFormat(16000,16,1))){byte[] pcm=captured.ToArray();writer.Write(pcm,0,pcm.Length);}
         string text=await Transcribe(wav.ToArray(),token);

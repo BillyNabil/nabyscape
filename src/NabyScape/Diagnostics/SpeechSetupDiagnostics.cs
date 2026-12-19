@@ -14,11 +14,13 @@ internal static class SpeechSetupDiagnostics
     {
         var ai=app.Assistant;
         if(ai.SpeechKeys is not AssistantMemoryKeys)throw new InvalidOperationException("Requires isolated diagnostics.");
+        // The diagnostics output folder can contain settings from a previous run.
+        ai.Options.WakeWord=new();
         ai.Options.LocalVoice=new(){Enabled=true};
         var editor=new AssistantProviderSettings(app,false);editor.OpenVoiceSetup();
         var controls=Diagnostics.LogicalDescendants(editor).ToArray();
         T Named<T>(string label) where T:Control=>controls.OfType<T>().Single(c=>AutomationProperties.GetName(c)==label);
-        CheckBox Box(string label)=>controls.OfType<CheckBox>().Single(c=>Equals(c.Content,label));
+        CheckBox Box(string label)=>controls.OfType<CheckBox>().Single(c=>AutomationProperties.GetAutomationId(c)==label || Equals(c.Content,label));
         void Click(string label)=>controls.OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)==label)
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         var listening=Named<ComboBox>("Listening service");
@@ -42,8 +44,33 @@ internal static class SpeechSetupDiagnostics
         var saved=app.Store.Load<AssistantOptions>("assistant").LocalVoice;
         check("Saved voice setup uses the selected providers with consent",saved.Enabled && !saved.Managed && saved.CloudSpeechConsent &&
             saved.AsrProtocol=="Groq" && saved.TtsEngine=="ElevenLabs" && saved.ElevenVoiceId=="sample_voice");
+        var route=new TextBlock();AssistantControls.RefreshConnection(route,ai,true);
+        check("Voice view names both cloud recipients and does not claim processing is local",route.Text.Contains("Groq") && route.Text.Contains("ElevenLabs") &&
+            route.ToolTip?.ToString()?.Contains("Groq")==true && !route.Text.Contains("Local ASR"));
+        check("Setup summary shows the deployed models rather than the loopback defaults",ai.SetupSummary.Contains("whisper-large-v3-turbo") && ai.SetupSummary.Contains(saved.ElevenModel));
         check("All five ElevenLabs voice settings survive a save and reload",saved.ElevenStability==.45 && saved.ElevenSimilarity==.60 &&
             saved.ElevenStyle==.2 && saved.ElevenSpeed==1.05 && !saved.ElevenSpeakerBoost);
+        try
+        {
+            foreach(var (code,_,_) in LocalizationCatalog.Languages)
+            {
+                Localization.Configure(new Settings{UiLanguage=code});
+                var localized=new AssistantProviderSettings(app,false);
+                localized.OpenVoiceSetup();
+                var tree=Diagnostics.LogicalDescendants(localized).ToArray();
+                AssistantControls.RefreshConnection(route,ai,true);
+                bool Caption(string key)=>tree.OfType<CheckBox>().Any(box=>AutomationProperties.GetAutomationId(box)==key &&
+                    box.Content is TextBlock text && text.Text==Localization.Text(key) && (code=="en" || text.Text!=key));
+                string disclosure=SpeechProviders.Disclosure(saved);
+                check("Speech recipients, consent, wake option and key actions use the selected language · "+code,
+                    Caption("Allow the selected cloud speech services") && Caption("Return to wake listening after one reply") &&
+                    tree.OfType<Button>().Any(b=>AutomationProperties.GetAutomationId(b)=="Save Groq key" && AutomationProperties.GetName(b)==Localization.Format("Save {0} key","Groq")) &&
+                    route.Text.Contains("Groq") && route.Text.Contains("ElevenLabs") && Equals(route.ToolTip,disclosure) &&
+                    disclosure.Contains("Groq") && disclosure.Contains("ElevenLabs") && (code=="en" || !disclosure.Contains("Microphone audio goes to")));
+                localized.ClearSecrets();
+            }
+        }
+        finally{Localization.Configure(app.Settings);}
         listening.SelectedItem="OpenAI";
         check("Changing a cloud recipient requires fresh confirmation",consent.IsChecked==false && ai.Options.LocalVoice.AsrProtocol=="Groq");
         listening.SelectedItem="Groq";Click("Remove Groq key");

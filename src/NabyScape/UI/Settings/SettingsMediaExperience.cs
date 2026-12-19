@@ -30,23 +30,23 @@ public sealed partial class SettingsWindow
         clear.Click+=(_,_)=>{s.LyricsFolder="";Update();Save();};
         void Update()
         {
-            path.Text=s.LyricsFolder.Length==0?"No local lyrics folder selected":s.LyricsFolder;
+            path.Text=s.LyricsFolder.Length==0?Localization.Text("No local lyrics folder selected"):s.LyricsFolder;
             clear.IsEnabled=s.LyricsFolder.Length>0;
             app.Lyrics.ConfigureLocal(s.LyricsFolder,s.LyricsLocalOnly);
         }
         var choose=UI.CaptionButton("Choose lyrics folder…",()=>
         {
-            var dialog=new Microsoft.Win32.OpenFolderDialog{Title="Choose a local music or lyrics folder"};
+            var dialog=new Microsoft.Win32.OpenFolderDialog{Title=Localization.Text("Choose a local music or lyrics folder")};
             if(dialog.ShowDialog(this)!=true)return;
             if(!LocalLyrics.ValidFolder(dialog.FolderName))
-            {Accessibility.Announce(path,"Choose an accessible local folder, not a drive root, link or online-only folder.");return;}
+            {Accessibility.Announce(path,Localization.Text("Choose an accessible local folder, not a drive root, link or online-only folder."));return;}
             s.LyricsFolder=dialog.FolderName;Update();Save();
         });
-        panel.Children.Add(UI.Text("Local lyrics",13));panel.Children.Add(path);
+        panel.Children.Add(UI.Caption("Local lyrics",13));panel.Children.Add(path);
         var buttons=new WrapPanel{Margin=new(0,6,0,0)};buttons.Children.Add(choose);buttons.Children.Add(clear);
         panel.Children.Add(buttons);
         panel.Children.Add(Check("Use local lyrics only",s.LyricsLocalOnly,v=>{s.LyricsLocalOnly=v;Update();}));
-        panel.Children.Add(UI.Text("Automatic looks in this folder and subfolders for a matching .lrc or embedded lyrics before searching online. Local only keeps song details off lyric services even if no file matches. Forgetting the folder leaves your files untouched.",11,UI.Muted));
+        panel.Children.Add(UI.Caption("Automatic looks in this folder and subfolders for a matching .lrc or embedded lyrics before searching online. Local only keeps song details off lyric services even if no file matches. Forgetting the folder leaves your files untouched.",11,UI.Muted));
         Update();return panel;
     }
     private FrameworkElement LyricsAnimationExample()
