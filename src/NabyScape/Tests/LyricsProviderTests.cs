@@ -60,10 +60,33 @@ internal static class LyricsProviderTests
                 Assert(rejected && blocked.Calls==1);
             }
         }).GetAwaiter().GetResult());
-        test("QQ lyrics preserve real line timestamps and remove word durations",()=>
+        test("TTML syllable timings preserve real gaps, accents and text across spans",()=>
+        {
+            string lrc=TimedLyricsDocument.ToLrc("<tt><p begin='1s' end='5s'><span begin='1s' end='1.5s'>Can</span><span begin='2s' end='3s'>ción</span> <span begin='3.5s' end='4s'>azul</span></p></tt>");
+            var line=LyricTiming.Parse(lrc)[0];
+            Assert(line.Text=="Canción azul" && line.Cues.Length==6);
+            Assert(LyricCue.CharacterAt(line,1.75,5)==3 && LyricCue.CharacterAt(line,2.5,5)==5 && LyricCue.CharacterAt(line,4.5,5)==12);
+        });
+        test("Enhanced LRC removes markers for display and applies file offset once",()=>
+        {
+            var line=LyricTiming.Parse("[offset:250]\n[00:02.0]<00:02.0>two <00:02.800>words<00:03.2>").Single();
+            Assert(line.At==2.25 && line.Text=="two words" && line.Cues[0].At==2.25 && line.Cues[1].Offset==4);
+            var broken=LyricTiming.Parse("[00:01]<00:03>left <00:02>right").Single();
+            Assert(broken.Text=="left right" && broken.Cues.Length==0);
+            Assert(LyricTiming.Parse("[00:02]ordinary line").Single().Cues.Length==0);
+        });
+        test("Provider word arrays and enhanced lyric fields keep word timestamps",()=>
+        {
+            var json="""{"lyrics":[{"time":1000,"text":[{"text":"Hola","time":1000,"duration":400},{"text":"mundo","startTimeMs":2000,"endTimeMs":2500}]}]}""";
+            var row=LyricTiming.Parse(LyricsService.ProviderDocument(json)).Single();
+            Assert(row.Text=="Hola mundo" && row.Cues.Length==4 && row.Cues[2].At==2);
+            var preferred=LyricsService.ProviderDocument("""{"lrc":"[00:01]plain","elrc":"[00:01]<00:01>hi<00:02>"}""");
+            Assert(LyricTiming.Parse(preferred).Single().Cues.Length==2);
+        });
+        test("QQ lyrics preserve real line timestamps and word durations",()=>
         {
             string lrc=TimedLyricsDocument.ToLrc("<QrcInfos><LyricInfo><Lyric_1 LyricContent='[1000,1000]Hello(1000,200) world(1200,500) [3000,500]Again(3000,500)'/></LyricInfo></QrcInfos>");
-            var lines=LyricTiming.Parse(lrc);Assert(lines.Length==2 && lines[0].At==1 && lines[0].Text=="Hello world" && lines[1].At==3);
+            var lines=LyricTiming.Parse(lrc);Assert(lines.Length==2 && lines[0].At==1 && lines[0].Text=="Hello world" && lines[0].Cues.Length==4 && lines[1].At==3);
         });
         test("All fourteen requested lyrics sources have unique identities",()=>Assert(LyricsProviders.Names.Length==14 && LyricsProviders.Names.Distinct().Count()==14));
         test("A failed PaxSenix catalogue edition preserves other successful matches",()=>Task.Run(async()=>

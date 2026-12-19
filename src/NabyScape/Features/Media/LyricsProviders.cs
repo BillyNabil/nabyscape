@@ -91,7 +91,6 @@ internal sealed partial class LyricsService
         LyricChoice[] One(string body)
         {
             string lrc=ProviderDocument(body);
-            lrc=System.Text.RegularExpressions.Regex.Replace(lrc,@"<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>","",System.Text.RegularExpressions.RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(100));
             return lrc.Length==0?Array.Empty<LyricChoice>():new[]{new LyricChoice(title,artist,source,duration,lrc)};
         }
         if(source is "BetterLyrics" or "BetterLyrics Potato")return One(await Get("https://lyrics-api.boidu.dev/"+(source=="BetterLyrics"?"getLyrics":"qq/getLyrics")+"?s="+E(title)+"&a="+E(artist)+"&d="+Math.Round(duration).ToString(CultureInfo.InvariantCulture)));
@@ -164,14 +163,32 @@ internal sealed partial class LyricsService
             if(node.ValueKind==JsonValueKind.String){string s=node.GetString()??"";if(s.Length>1024*1024)return "";if(s.TrimStart().StartsWith("<",StringComparison.Ordinal))return TimedLyricsDocument.ToLrc(s);return LyricTiming.Parse(s).Length>0?s:"";}
             if(node.ValueKind==JsonValueKind.Object)
             {
-                foreach(string key in new[]{"ttml","ttmlContent","syncedLyrics","lrc","elrc","lyrics","data","content","result"})if(node.TryGetProperty(key,out var value)){string found=Find(value,depth+1);if(found.Length>0)return found;}
+                foreach(string key in new[]{"ttml","ttmlContent","elrc","syncedLyrics","lrc","lyrics","data","content","result"})if(node.TryGetProperty(key,out var value)){string found=Find(value,depth+1);if(found.Length>0)return found;}
             }
             if(node.ValueKind==JsonValueKind.Array)
             {
                 var lines=new StringBuilder();
                 foreach(var row in node.EnumerateArray().Take(5000))
                 {
-                    string text=Text(row,"text");if(text.Length==0 && row.ValueKind==JsonValueKind.Object && row.TryGetProperty("text",out var words) && words.ValueKind==JsonValueKind.Array)text=string.Join(" ",words.EnumerateArray().Select(w=>Text(w,"text")));string time=Text(row,"time");if(time.Length==0)time=Text(row,"timestamp");if(time.Length==0)time=Text(row,"startTimeMs");
+                    string text=Text(row,"text");
+                    if(text.Length==0 && row.ValueKind==JsonValueKind.Object && row.TryGetProperty("text",out var words) && words.ValueKind==JsonValueKind.Array)
+                    {
+                        static double? Millis(JsonElement word,params string[] fields)
+                        {
+                            foreach(string key in fields)
+                                if(double.TryParse(Text(word,key),NumberStyles.Float,CultureInfo.InvariantCulture,out double value) &&
+                                    double.IsFinite(value) && value>=0 && value<=86400000)return value/1000;
+                            return null;
+                        }
+                        text=string.Join(" ",words.EnumerateArray().Take(512).Select(word=>
+                        {
+                            string value=Text(word,"text");
+                            if(Millis(word,"startTimeMs","time","timestamp") is not double start)return value;
+                            double? end=Millis(word,"endTimeMs")??(start+Millis(word,"duration","durationMs"));
+                            return LyricCue.Tag(start)+value+(end>start?LyricCue.Tag(end.Value):"");
+                        }));
+                    }
+                    string time=Text(row,"time");if(time.Length==0)time=Text(row,"timestamp");if(time.Length==0)time=Text(row,"startTimeMs");
                     if(text.Length>0 && double.TryParse(time,NumberStyles.Float,CultureInfo.InvariantCulture,out double ms) && double.IsFinite(ms) && ms>=0 && ms<=86400000){long cs=(long)Math.Round(ms/10);lines.Append('[').Append((cs/6000).ToString("00",CultureInfo.InvariantCulture)).Append(':').Append(((cs%6000)/100d).ToString("00.00",CultureInfo.InvariantCulture)).Append(']').AppendLine(text);}
                     else {string found=Find(row,depth+1);if(found.Length>0)return found;}
                 }

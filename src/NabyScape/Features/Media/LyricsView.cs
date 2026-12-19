@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -12,7 +13,8 @@ internal sealed class LyricsView : Grid
     private readonly App app;
     private readonly TextBlock previous=UI.Text("",11,UI.Muted),current=UI.Text("",18),next=UI.Text("",12,UI.Muted),credit=UI.Text("",9,UI.Muted),highlight=UI.Text("",18);
     private readonly Grid line=new(){MinHeight=42,ClipToBounds=true};
-    private readonly RectangleGeometry sweep=new();
+    private readonly Run activeText=new();
+    private readonly RectangleGeometry sweep=new(),completedRows=new();
     private readonly DispatcherTimer tick=new(){Interval=TimeSpan.FromMilliseconds(100)};
     private readonly Button retry;
     private int index=int.MinValue;
@@ -29,7 +31,9 @@ internal sealed class LyricsView : Grid
         for(int i=0;i<4;i++)RowDefinitions.Add(new(){Height=i==1?new GridLength(1,GridUnitType.Star):GridLength.Auto});
         previous.TextTrimming=next.TextTrimming=TextTrimming.CharacterEllipsis;previous.TextWrapping=next.TextWrapping=TextWrapping.NoWrap;previous.Opacity=.4;next.Opacity=.6;previous.Margin=new(0,0,0,5);next.Margin=new(0,5,0,8);
         foreach(var text in new[]{current,highlight}){text.FontWeight=FontWeights.SemiBold;text.VerticalAlignment=VerticalAlignment.Center;text.MaxHeight=52;text.TextTrimming=TextTrimming.CharacterEllipsis;}
-        highlight.IsHitTestVisible=false;highlight.Clip=sweep;line.Children.Add(current);line.Children.Add(highlight);
+        highlight.Inlines.Add(activeText);
+        var mask=new GeometryGroup{FillRule=FillRule.Nonzero};mask.Children.Add(completedRows);mask.Children.Add(sweep);
+        highlight.IsHitTestVisible=false;highlight.Clip=mask;line.Children.Add(current);line.Children.Add(highlight);
         Children.Add(previous);SetRow(line,1);var lineScroll=new ScrollViewer{Content=line,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};SetRow(lineScroll,1);Children.Add(lineScroll);SetRow(next,2);Children.Add(next);
         var footer=new StackPanel();
         retry=UI.Button("Retry lyrics",()=>{app.Lyrics.Retry();Refresh();});
@@ -62,7 +66,7 @@ internal sealed class LyricsView : Grid
         credit.Text=result.Status;retry.Visibility=lines.Length==0 && !result.Status.StartsWith("Finding")?Visibility.Visible:Visibility.Collapsed;
         if(change)
         {
-            previous.Text=now>0?lines[now-1].Text:"";current.MaxHeight=lines.Length==0 && result.Plain.Length>0?double.PositiveInfinity:52;current.Text=highlight.Text=result.Plain.Length>0?result.Plain:now>=0?lines[now].Text:lines.Length>0?"♪":"No lyrics yet";next.Text=now+1<lines.Length?lines[now+1].Text:"";
+            previous.Text=now>0?lines[now-1].Text:"";current.MaxHeight=lines.Length==0 && result.Plain.Length>0?double.PositiveInfinity:52;current.Text=activeText.Text=result.Plain.Length>0?result.Plain:now>=0?lines[now].Text:lines.Length>0?"♪":"No lyrics yet";next.Text=now+1<lines.Length?lines[now+1].Text:"";
             current.Foreground=style=="Karaoke"?UI.Muted:Brushes.White;highlight.Visibility=style=="Karaoke" && now>=0?Visibility.Visible:Visibility.Collapsed;
             if(Motion.Enabled && !app.Settings.ReduceMotion)
             {
@@ -74,15 +78,42 @@ internal sealed class LyricsView : Grid
         }
         if(style=="Karaoke" && now>=0)
         {
-            double end=now+1<lines.Length?lines[now+1].At:fixture?.Duration??position.duration;double progress=Math.Clamp((at-lines[now].At)/Math.Max(.1,end-lines[now].At),0,1);
-            // LRC supplies line timing. This is a line sweep, not fabricated word timestamps.
-            var target=new Rect(0,0,Math.Max(0,line.ActualWidth*(app.Settings.ReduceMotion || !Motion.Enabled?1:progress)),Math.Max(0,line.ActualHeight));var before=sweep.Rect;
+            double end=now+1<lines.Length?lines[now+1].At:fixture?.Duration??position.duration;
+            bool animate=Motion.Enabled && !app.Settings.ReduceMotion;
+            double progress=animate?Math.Clamp((at-lines[now].At)/Math.Max(.1,end-lines[now].At),0,1):1;
+            var target=new Rect(0,0,Math.Max(0,line.ActualWidth*progress),Math.Max(0,line.ActualHeight));
+            completedRows.Rect=Rect.Empty;
+            if(animate && lines[now].Cues.Length>0 && lines[now].Text==activeText.Text)
+            {
+                var positionInLine=LyricCue.CharacterAt(lines[now],at,end);
+                if(TryWordClip(positionInLine,out var row,out var earlier)){target=row;completedRows.Rect=earlier;}
+            }
+            var before=sweep.Rect;
             sweep.BeginAnimation(RectangleGeometry.RectProperty,null);sweep.Rect=target;
-            if(!change && Motion.Enabled && !app.Settings.ReduceMotion && target.Width>=before.Width && target.Width-before.Width<line.ActualWidth*.2)
+            if(!change && animate && target.Y==before.Y && target.Width>=before.Width && target.Width-before.Width<line.ActualWidth*.2)
             {
                 var animation=new RectAnimation(before,target,TimeSpan.FromMilliseconds(100)){FillBehavior=FillBehavior.Stop};Timeline.SetDesiredFrameRate(animation,Motion.FrameLimit);sweep.BeginAnimation(RectangleGeometry.RectProperty,animation);
             }
         }
+    }
+    // WPF's insertion points account for proportional fonts, kerning and word wrap.
+    // Coordinates are relative to the highlighted TextBlock, including text scaling.
+    private bool TryWordClip(double offset,out Rect row,out Rect earlier)
+    {
+        row=earlier=Rect.Empty;
+        if(activeText.Text.Length==0 || !highlight.IsVisible)return false;
+        if(!highlight.IsArrangeValid)highlight.UpdateLayout();
+        int index=Math.Clamp((int)offset,0,activeText.Text.Length-1);
+        var left=activeText.ContentStart.GetPositionAtOffset(index,LogicalDirection.Forward);
+        var right=activeText.ContentStart.GetPositionAtOffset(index+1,LogicalDirection.Backward);
+        if(left==null || right==null || !left.HasValidLayout || !right.HasValidLayout)return false;
+        Rect start=left.GetCharacterRect(LogicalDirection.Forward),end=right.GetCharacterRect(LogicalDirection.Backward);
+        if(start.IsEmpty || end.IsEmpty)return false;
+        var width=highlight.ActualWidth;double top=Math.Max(0,start.Top);
+        double x=Math.Clamp(start.Left+(end.Left-start.Left)*Math.Clamp(offset-index,0,1),0,width);
+        earlier=new Rect(0,0,width,top);
+        row=end.Left<start.Left ? new Rect(x,top,width-x,start.Height) : new Rect(0,top,x,start.Height);
+        return true;
     }
 }
 

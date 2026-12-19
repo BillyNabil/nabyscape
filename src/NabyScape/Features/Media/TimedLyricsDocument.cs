@@ -25,6 +25,29 @@ internal static class TimedLyricsDocument
             return value<=86400?value:null;
         }
         static string Stamp(double value){long centiseconds=(long)Math.Round(value*100);return "["+(centiseconds/6000).ToString("00",CultureInfo.InvariantCulture)+":"+((centiseconds%6000)/100d).ToString("00.00",CultureInfo.InvariantCulture)+"]";}
+        static string TimedText(XElement paragraph)
+        {
+            var text=new StringBuilder();
+            XElement? current=null;
+            void Finish()
+            {
+                if(Time(current?.Attribute("end")?.Value) is double end)text.Append(LyricCue.Tag(end));
+            }
+            // Keep spaces between separate words and deliberately joined syllables.
+            foreach(var node in paragraph.DescendantNodes().OfType<XText>())
+            {
+                var span=node.Ancestors().TakeWhile(e=>e!=paragraph)
+                    .FirstOrDefault(e=>e.Name.LocalName=="span" && e.Attribute("begin")!=null);
+                if(span!=current)
+                {
+                    Finish();current=span;
+                    if(Time(span?.Attribute("begin")?.Value) is double start)text.Append(LyricCue.Tag(start));
+                }
+                text.Append(node.Value);
+            }
+            Finish();
+            return string.Join(" ",text.ToString().Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries));
+        }
         // QQ documents store line starts and word durations in milliseconds.
         foreach(var attribute in xml.Descendants().Attributes("LyricContent").Take(1))
         {
@@ -33,7 +56,12 @@ internal static class TimedLyricsDocument
             {
                 double start=double.Parse(line.Groups[1].Value,CultureInfo.InvariantCulture)/1000;
                 if(start>86400)continue;
-                string text=System.Text.RegularExpressions.Regex.Replace(line.Groups[3].Value,@"\(\d+,\d+\)","",System.Text.RegularExpressions.RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(100)).Trim();
+                string text=System.Text.RegularExpressions.Regex.Replace(line.Groups[3].Value,@"([^()]*)\((\d{1,8}),(\d{1,8})\)",word=>
+                {
+                    double begin=double.Parse(word.Groups[2].Value,CultureInfo.InvariantCulture)/1000;
+                    double duration=double.Parse(word.Groups[3].Value,CultureInfo.InvariantCulture)/1000;
+                    return LyricCue.Tag(begin)+word.Groups[1].Value+LyricCue.Tag(begin+duration);
+                },System.Text.RegularExpressions.RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(100)).Trim();
                 if(text.Length>0)result.Append(Stamp(start)).AppendLine(text);
             }
         }
@@ -42,7 +70,7 @@ internal static class TimedLyricsDocument
         {
             var paragraph=paragraphs[i];
             var at=Time(paragraph.Attribute("begin")?.Value);if(at==null)continue;
-            string text=string.Join(" ",paragraph.Value.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries));if(text.Length==0)continue;
+            string text=TimedText(paragraph);if(text.Length==0)continue;
             result.Append(Stamp(at.Value)).AppendLine(text);
             var end=Time(paragraph.Attribute("end")?.Value);
             var following=paragraphs.Skip(i+1).Select(p=>Time(p.Attribute("begin")?.Value)).FirstOrDefault(t=>t!=null);

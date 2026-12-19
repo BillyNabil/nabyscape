@@ -12,7 +12,10 @@ using System.Threading.Tasks;
 
 namespace NabyScape;
 
-internal sealed record LyricLine(double At,string Text);
+internal sealed record LyricLine(double At,string Text)
+{
+    internal LyricCue[] Cues {get;init;}=Array.Empty<LyricCue>();
+}
 internal sealed record LyricResult(LyricLine[] Lines,string Status,string Plain="");
 internal static class LyricTiming
 {
@@ -26,12 +29,18 @@ internal static class LyricTiming
         foreach(string raw in source.Split('\n').Take(5000))
         {
             if(result.Count>=10000)break;
-            var matches=stamps.Matches(raw);if(matches.Count==0)continue;string text=stamps.Replace(raw,"").Trim();if(text.Length>500)text=text[..500];
+            var matches=stamps.Matches(raw);if(matches.Count==0)continue;
+            var (text,cues)=LyricCue.Parse(stamps.Replace(raw,"").Trim(),offset);
             foreach(Match time in matches)
             {
                 int seconds=int.Parse(time.Groups[2].Value,CultureInfo.InvariantCulture);if(seconds>=60)continue;
                 string fraction=time.Groups[3].Value;double at=int.Parse(time.Groups[1].Value,CultureInfo.InvariantCulture)*60+seconds+(fraction.Length==0?0:int.Parse(fraction,CultureInfo.InvariantCulture)/Math.Pow(10,fraction.Length))+offset;
-                if(at>=0 && at<=86400)result.Add(new(at,text));
+                if(at>=0 && at<=86400)
+                {
+                    // Repeated verse tags share text, but absolute word times describe one occurrence.
+                    result.Add(new(at,text){Cues=matches.Count==1?cues:Array.Empty<LyricCue>()});
+                    if(result.Count>=10000)break;
+                }
             }
         }
         return result.OrderBy(line=>line.At).DistinctBy(line=>(line.At,line.Text)).ToArray();

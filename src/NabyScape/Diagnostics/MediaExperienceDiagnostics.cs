@@ -48,7 +48,15 @@ internal static class MediaExperienceDiagnostics
         s.CompactLayout=true;s.Preset="Mac";s.Top=0;s.PanelWidth=526;s.PanelMaxHeight=650;s.PanelPadding=26;s.PanelScale=1;s.CategoryStyle="Dots";s.ReduceMotion=true;s.SmartActivities=false;s.CountdownSound="Off";s.LiveActivity=true;s.DetachablePreviews=true;
         app.ChangeSettings();island.Reveal(false);await Task.Delay(450);
         var tabs=Field<System.Collections.Generic.Dictionary<string,Button>>(island,"compactTabs");
-        check("Tools appear as seven independent navigation panels, without a Tools folder",Settings.ToolNames.Keys.All(tabs.ContainsKey) && !tabs.ContainsKey("tools"));
+        check("Individual tool tabs follow enabled widgets and omit the old Tools folder",
+            Settings.ToolNames.Keys.All(key=>tabs.ContainsKey(key)==s.ToolEnabled(key)) && !tabs.ContainsKey("tools"));
+        var hiddenTools=s.Widgets.Where(w=>Settings.ToolNames.ContainsKey(w.Id) && !w.Enabled).ToArray();
+        foreach(var widget in hiddenTools)widget.Enabled=true;
+        app.ChangeSettings();island.Reveal(false);await Task.Delay(180);
+        check("Enabling every tool adds a separate tab for each one",
+            Settings.ToolNames.Keys.All(tabs.ContainsKey) && !tabs.ContainsKey("tools"));
+        foreach(var widget in hiddenTools)widget.Enabled=false;
+        app.ChangeSettings();island.Reveal(false);await Task.Delay(180);
         check("Dot navigation retains names and selection semantics",tabs.Values.All(button=>button.Content is System.Windows.Shapes.Rectangle && AutomationProperties.GetName(button).Length>0));
         app.Productivity.Note="A local note for the interface check.";app.Productivity.AddTask("Check the new panels");
         island.ShowTools("notes",false);await Task.Delay(120);var note=Entry("Quick notes");note.Text="Note retained while changing panels.";note.Select(5,8);Capture("notes-dots");
@@ -86,6 +94,14 @@ internal static class MediaExperienceDiagnostics
                 lyrics.SetFixture(labelled,2.8+frame*.16,12);await Task.Delay(55);lyrics.UpdateLayout();var image=new RenderTargetBitmap(Math.Max(1,(int)Math.Ceiling(lyrics.ActualWidth)),Math.Max(1,(int)Math.Ceiling(lyrics.ActualHeight)),96,96,PixelFormats.Pbgra32);image.Render(lyrics);var metadata=new BitmapMetadata("gif");metadata.SetQuery("/grctlext/Delay",(ushort)6);gif.Frames.Add(BitmapFrame.Create(image,null,metadata,null));
             }
         }
+        var timed=new LyricResult(LyricTiming.Parse("[00:01]<00:01>Stay<00:01.400> <00:03>here<00:03.500>\n[00:06]Next"),"Timed fixture");
+        lyrics.SetFixture(timed,1.5,8);await Task.Delay(180);lyrics.SetFixture(timed,1.5,8);await Task.Delay(160);
+        var clip=Field<RectangleGeometry>(lyrics,"sweep");double held=clip.Rect.Width;
+        lyrics.SetFixture(timed,1.65,8);await Task.Delay(150);
+        check("Karaoke holds on the measured first word during the pause",held>10 && held<100 && Math.Abs(clip.Rect.Width-held)<2);
+        lyrics.SetFixture(timed,3.48,8);await Task.Delay(140);
+        check("Karaoke advances with the second timed word",clip.Rect.Width>held+15);
+        Capture("lyrics-word-timing");
         using(var output=File.Create(Path.Combine(directory,"lyrics-presets.gif")))gif.Save(output);s.ReduceMotion=true;Motion.Configure(s);
         check("All lyric presets render within the content inset",lyrics.ActualWidth<=Field<StackPanel>(island,"body").ActualWidth+.5);
         var provider=new AssistantProvider{Name="Local fixture",Model="fixture"};app.Assistant.Options.Providers.Clear();app.Assistant.Options.Providers.Add(provider);app.Assistant.Options.SelectedProvider=provider.Id;app.Assistant.Options.Enabled=true;app.Assistant.SaveOptions();app.Assistant.Conversation.Record("user","Help me plan a calmer workspace.");app.Assistant.Conversation.Record("assistant","Start with the tools you use most. Keep your notes close, and give the rest a little room.");
