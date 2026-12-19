@@ -79,6 +79,29 @@ internal sealed partial class LyricsService : IDisposable
     private CancellationTokenSource? pending;
     private string key="";
     internal bool AllLanguages {get;set;}
+    private string localFolder="";
+    private volatile bool onlyLocal;
+    internal bool LocalOnly=>onlyLocal;
+    // A provider dialog may already be open when Settings changes. Guard the
+    // shared HTTP transport as well as stopping the automatic lookup.
+    private sealed class PrivacyHandler(HttpMessageHandler inner,LyricsService service):DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+        {
+            if(service.LocalOnly)throw new HttpRequestException("Online lyrics are off in Music & sound.");
+            return base.SendAsync(request,token);
+        }
+    }
+    internal void ConfigureLocal(string? folder,bool localOnly)
+    {
+        folder??="";
+        if(localFolder==folder && LocalOnly==localOnly)return;
+        Cancel();key="";cache.Clear();romanized.Clear();
+        localFolder=folder;onlyLocal=localOnly;SelectedSource="Automatic";
+        Set(new(Array.Empty<LyricLine>(),"Lyrics source changed."));
+    }
+    internal bool CanUse(MediaService media)=>LyricTiming.CanUse(media) ||
+        (localFolder.Length>0 && SelectedSource=="Automatic" && media.Available && !string.IsNullOrWhiteSpace(media.Title) && media.Timeline().duration>0);
     private string SourceKey=>SelectedSource=="Automatic" && AllLanguages?"Automatic (all languages)":SelectedSource;
     private bool disposed;
     private readonly HashSet<object> consumers=new();
@@ -92,11 +115,12 @@ internal sealed partial class LyricsService : IDisposable
     internal event Action? Changed;
     private static string TrackKey(string title,string artist,double duration)=>title+"\n"+artist+"\n"+Math.Round(duration);
     internal LyricsService(HttpMessageHandler? handler=null,IAssistantKeys? providerKeys=null)
-    {lyricKeys=providerKeys??new AssistantKeys();client=new(handler??new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=TimeSpan.FromSeconds(8),MaxResponseContentBufferSize=2*1024*1024};client.DefaultRequestHeaders.UserAgent.ParseAdd("NabyScape/2.7.0 (+https://github.com/BillyNabil/nabyscape)");}
+    {lyricKeys=providerKeys??new AssistantKeys();client=new(new PrivacyHandler(handler??new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false},this)){Timeout=TimeSpan.FromSeconds(8),MaxResponseContentBufferSize=2*1024*1024};client.DefaultRequestHeaders.UserAgent.ParseAdd("NabyScape/2.7.0 (+https://github.com/BillyNabil/nabyscape)");}
     internal async Task Load(string title,string artist,double duration,bool enabled,bool compatible,string? mediaSource=null)
     {
         if(disposed)return;
         if(!enabled || !compatible){Cancel();key="";Set(new(Array.Empty<LyricLine>(),enabled?"Choose a music session with a title, artist and playback timeline.":"Lyrics are off."));return;}
+        if(LocalOnly)SelectedSource="Automatic";
         string selectedSource=SelectedSource;string next=SourceKey+"\n"+TrackKey(title,artist,duration);if(next==key)return;Cancel();key=next;
         if(cache.TryGetValue(next,out var found)){Set(found);return;}
         var request=new CancellationTokenSource();pending=request;Set(new(Array.Empty<LyricLine>(),"Finding synced lyrics…"));
@@ -104,7 +128,24 @@ internal sealed partial class LyricsService : IDisposable
         {
             if(selectedSource=="Automatic")
             {
-                var match=await FindAutomatic(title,artist==mediaSource?"":artist,duration,request.Token);
+                string performer=artist==mediaSource?"":artist;
+                string folder=localFolder;
+                if(folder.Length>0)
+                {
+                    var local=await Task.Run(()=>LocalLyrics.Find(folder,title,performer,request.Token),request.Token);
+                    if(request.IsCancellationRequested || disposed || key!=next)return;
+                    if(local!=null)
+                    {
+                        if(cache.Count>=20)cache.Remove(cache.Keys.First());
+                        cache[next]=local;Set(local);return;
+                    }
+                }
+                if(LocalOnly)
+                {
+                    Set(new(Array.Empty<LyricLine>(),folder.Length==0?"Choose a local lyrics folder in Music & sound or import an LRC.":"No matching local lyrics. Try Retry or import an LRC."));
+                    return;
+                }
+                var match=await FindAutomatic(title,performer,duration,request.Token);
                 if(request.IsCancellationRequested || disposed || key!=next)return;
                 var automatic=match==null?new LyricResult(Array.Empty<LyricLine>(),AllLanguages?"No matching timed lyrics. Try another source or LRC.":"No matching English, Japanese or Korean lyrics. Try all languages in Audio settings."):new LyricResult(LyricTiming.Parse(match.Value.Choice.Lrc),"Synced lyrics · "+match.Value.Source+" · Automatic");
                 if(automatic.Lines.Length>0){if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[next]=automatic;}

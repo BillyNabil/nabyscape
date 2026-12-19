@@ -118,6 +118,13 @@ internal static class MediaExperienceDiagnostics
             {
                 var sample=Diagnostics.Descendants(window).OfType<LyricsView>().Single();sample.BringIntoView();await Task.Delay(100);check("Lyrics preview recognizes its actual visible scroll viewport",ElementVisibility.InViewport(sample));
                 window.WindowState=WindowState.Minimized;await Task.Delay(60);check("Minimized Settings is not an active lyric preview consumer",!ElementVisibility.InViewport(sample));window.WindowState=WindowState.Normal;
+                var localOnly=Diagnostics.Descendants(window).OfType<CheckBox>().Single(c=>AutomationProperties.GetAutomationId(c)=="Use local lyrics only");
+                var forget=Diagnostics.Descendants(window).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="Forget lyrics folder");
+                check("Local lyrics require an explicit folder and start with local-only off",s.LyricsFolder=="" && !forget.IsEnabled && localOnly.IsChecked==false);
+                localOnly.IsChecked=true;localOnly.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                check("Local only applies immediately and prevents automatic network requests even before choosing a folder",app.Lyrics.LocalOnly && s.LyricsLocalOnly);
+                localOnly.IsChecked=false;localOnly.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                check("Users can restore the default automatic lyrics selection",!app.Lyrics.LocalOnly && !s.LyricsLocalOnly && app.Lyrics.SelectedSource=="Automatic");
                 check("Settings lyric sample never starts an external metadata request",typeof(LyricsService).GetField("pending",Private)!.GetValue(app.Lyrics)==null);
             }
         }

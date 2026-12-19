@@ -42,7 +42,7 @@ public sealed partial class OverlayWindow
     private bool ClosedMediaActive=>app.Settings.ClosedMediaContent!="None" && WidgetOn("media") && app.Media.Available && app.Media.Playing;
     private bool WantsClosedLyrics=>!closedLyricsDisposed && app.Settings.ClosedMediaContent=="Lyrics" && ClosedMediaActive &&
         IsVisible && WindowState!=WindowState.Minimized && !userHidden && !IsTucked && !TuckRequested && !expanded && !peeking && !FeedbackVisible && app.Notifications.Current==null && !ClosedVoiceActivity && ActiveCountdown()==null;
-    private int ClosedLyricIndex=>LyricTiming.CanUse(app.Media)?LyricTiming.VocalIndex(app.Lyrics.Result.Lines,app.Media.Timeline().elapsed+app.Settings.LyricsOffset):-1;
+    private int ClosedLyricIndex=>app.Lyrics.CanUse(app.Media)?LyricTiming.VocalIndex(app.Lyrics.Result.Lines,app.Media.Timeline().elapsed+app.Settings.LyricsOffset):-1;
     private string ClosedMediaText
     {
         get
@@ -72,13 +72,13 @@ public sealed partial class OverlayWindow
             closedLyricTick.Stop();if(closedLyricAttached){closedLyricAttached=false;app.Lyrics.Changed-=PaintClosedLyrics;app.Lyrics.Release(closedLyricConsumer);}return;
         }
         if(!closedLyricAttached){closedLyricAttached=true;app.Lyrics.Acquire(closedLyricConsumer);app.Lyrics.Changed+=PaintClosedLyrics;}
-        app.Lyrics.SetTextMode(app.Settings.LyricsTextMode);_=app.Lyrics.Load(app.Media.Title,app.Media.Artist,app.Media.Timeline().duration,true,LyricTiming.CanUse(app.Media),app.Media.Selected?.SourceAppUserModelId);
-        PaintClosedLyrics();if(app.Lyrics.Result.Lines.Length>0 && LyricTiming.CanUse(app.Media))closedLyricTick.Start();else closedLyricTick.Stop();
+        app.Lyrics.SetTextMode(app.Settings.LyricsTextMode);_=app.Lyrics.Load(app.Media.Title,app.Media.Artist,app.Media.Timeline().duration,true,app.Lyrics.CanUse(app.Media),app.Media.Selected?.SourceAppUserModelId);
+        PaintClosedLyrics();if(app.Lyrics.Result.Lines.Length>0 && app.Lyrics.CanUse(app.Media))closedLyricTick.Start();else closedLyricTick.Stop();
     }
     private void PaintClosedLyrics()
     {
         if(!WantsClosedLyrics)return;RefreshIdleDock();SetClosedSummary(ClosedMediaText);UpdateClosedMediaWaveform();
-        if(app.Lyrics.Result.Lines.Length>0 && LyricTiming.CanUse(app.Media) && !closedLyricTick.IsEnabled)closedLyricTick.Start();
+        if(app.Lyrics.Result.Lines.Length>0 && app.Lyrics.CanUse(app.Media) && !closedLyricTick.IsEnabled)closedLyricTick.Start();
     }
     private void SetClosedSummary(string text)
     {

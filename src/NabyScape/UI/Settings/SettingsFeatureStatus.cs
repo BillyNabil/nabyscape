@@ -53,7 +53,7 @@ public sealed partial class SettingsWindow
             });
         Row("Lyrics",()=>!app.Settings.LyricsEnabled && app.Settings.ClosedMediaContent!="Lyrics"?("Off","Enable panel lyrics or choose Live lyrics for the closed dock.","Choose lyrics"):
             !app.Media.Available?("Waiting for music","Play a song to look up timed lyrics.","Music settings"):
-            !LyricTiming.CanUse(app.Media)?("Unavailable","This player has not provided enough track details or playback timing.","Music settings"):
+            !app.Lyrics.CanUse(app.Media)?("Unavailable","This player has not provided enough track details or playback timing.","Music settings"):
             app.Lyrics.Result.Lines.Length>0?("Ready","Timed lyrics are available for the selected track.","Lyrics settings"):
             app.Lyrics.Result.Status.StartsWith("Finding",StringComparison.Ordinal)?("Finding lyrics","Looking up timed lyrics for this song.","Lyrics settings"):
             app.Lyrics.Result.Status.StartsWith("No synced",StringComparison.Ordinal) || app.Lyrics.Result.Status.StartsWith("Instrumental",StringComparison.Ordinal)?("Unavailable for this song","No timed lyrics were found. The closed dock uses the song title.","Lyrics settings"):

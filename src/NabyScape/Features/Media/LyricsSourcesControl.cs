@@ -45,9 +45,12 @@ internal sealed class LyricsSourcesControl : StackPanel
         pending?.Cancel();menu.Children.Clear();Heading("Lyrics source");AutomationPropertiesStatus(true);
         Row("Lyric text",app.Settings.LyricsTextMode=="Romaji"?"Japanese Romaji":"Original script",ShowTextChoices);
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
-        Row("Automatic",app.Settings.LyricsAllLanguages?"All languages":"English · Japanese · Korean",()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
+        string scope=app.Settings.LyricsAllLanguages?"All languages":"English · Japanese · Korean";
+        if(app.Settings.LyricsFolder.Length>0)scope="Local first · "+scope;
+        if(app.Lyrics.LocalOnly)scope="Local files only";
+        Row("Automatic",scope,()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
-        foreach(string source in LyricsProviders.Names)
+        if(!app.Lyrics.LocalOnly)foreach(string source in LyricsProviders.Names)
         {
             bool key=LyricsProviders.NeedsKey(source);bool connector=LyricsProviders.NeedsConnector(source);bool video=LyricsProviders.NeedsVideo(source);
             bool ready=video?app.Lyrics.HasVideo(app.Media.Title,app.Media.Artist):connector?app.Lyrics.HasConnector(source):!key || new AssistantKeys().Exists(LyricsProviders.KeyFor(source));
@@ -55,7 +58,7 @@ internal sealed class LyricsSourcesControl : StackPanel
         }
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
         Row("Retry lyrics","",()=>{popup.IsOpen=false;retry();});Row("Local LRC…","",()=>{popup.IsOpen=false;local();});
-        Row("Custom API…","LRCLIB-compatible server",()=>{popup.IsOpen=false;new LyricsSearchWindow(app){Owner=Window.GetWindow(this)}.ShowDialog();});
+        if(!app.Lyrics.LocalOnly)Row("Custom API…","LRCLIB-compatible server",()=>{popup.IsOpen=false;new LyricsSearchWindow(app){Owner=Window.GetWindow(this)}.ShowDialog();});
     }
     private void Configure(string source,bool key)
     {

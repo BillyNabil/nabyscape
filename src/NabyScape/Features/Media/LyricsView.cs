@@ -56,8 +56,8 @@ internal sealed class LyricsView : Grid
     {
         if(!attached)return;if(!ElementVisibility.InViewport(this)){tick.Stop();if(fixture==null)app.Lyrics.Release(this);return;}
         if(fixture!=null){Paint();return;}
-        app.Lyrics.SetTextMode(app.Settings.LyricsTextMode);app.Lyrics.Acquire(this);_=app.Lyrics.Load(app.Media.Title,app.Media.Artist,app.Media.Timeline().duration,app.Settings.LyricsEnabled,LyricTiming.CanUse(app.Media),app.Media.Selected?.SourceAppUserModelId);
-        Paint();if(app.Media.Playing && app.Settings.LyricsEnabled && LyricTiming.CanUse(app.Media))tick.Start();else tick.Stop();
+        app.Lyrics.SetTextMode(app.Settings.LyricsTextMode);app.Lyrics.Acquire(this);_=app.Lyrics.Load(app.Media.Title,app.Media.Artist,app.Media.Timeline().duration,app.Settings.LyricsEnabled,app.Lyrics.CanUse(app.Media),app.Media.Selected?.SourceAppUserModelId);
+        Paint();if(app.Media.Playing && app.Settings.LyricsEnabled && app.Lyrics.CanUse(app.Media))tick.Start();else tick.Stop();
     }
     private void Paint()
     {
@@ -121,7 +121,7 @@ internal static class LyricsFiles
 {
     internal static string Import(App app,Window? owner)
     {
-        if(!LyricTiming.CanUse(app.Media))return "Select a music session with track details and a playback timeline first.";
+        if(!app.Lyrics.CanUse(app.Media))return "Select a music session with track details and a playback timeline first.";
         var dialog=new Microsoft.Win32.OpenFileDialog{Title="Timed lyrics for the current track",Filter="Timed lyrics (*.lrc)|*.lrc"};if(dialog.ShowDialog(owner)!=true)return "No file chosen.";
         try
         {
@@ -139,10 +139,10 @@ public sealed partial class OverlayWindow
     private void ToggleLyrics(){app.Settings.LyricsEnabled=!app.Settings.LyricsEnabled;app.ChangeSettings();}
     private void SyncLyrics()
     {
-        bool compatible=LyricTiming.CanUse(app.Media);
+        bool compatible=app.Lyrics.CanUse(app.Media);
         bool changed=false;
         if(mediaLyrics!=null){var visible=app.Settings.LyricsEnabled && compatible?Visibility.Visible:Visibility.Collapsed;changed=mediaLyrics.Visibility!=visible;mediaLyrics.Visibility=visible;}
-        if(lyricsButton!=null){lyricsButton.Visibility=compatible?Visibility.Visible:Visibility.Collapsed;lyricsButton.Background=app.Settings.LyricsEnabled?UI.Brush(IslandPalette.SelectionFill(app.Settings)):Brushes.Transparent;lyricsButton.ToolTip=app.Settings.LyricsEnabled?"Hide lyrics":"Show synced lyrics · looks up track details with LRCLIB";System.Windows.Automation.AutomationProperties.SetItemStatus(lyricsButton,app.Settings.LyricsEnabled?"On":"Off");}
+        if(lyricsButton!=null){lyricsButton.Visibility=compatible?Visibility.Visible:Visibility.Collapsed;lyricsButton.Background=app.Settings.LyricsEnabled?UI.Brush(IslandPalette.SelectionFill(app.Settings)):Brushes.Transparent;lyricsButton.ToolTip=app.Settings.LyricsEnabled?"Hide lyrics":app.Lyrics.LocalOnly?"Show local lyrics":app.Settings.LyricsFolder.Length>0?"Show lyrics · searches local files before online providers":"Show synced lyrics · uses online lyrics providers";System.Windows.Automation.AutomationProperties.SetItemStatus(lyricsButton,app.Settings.LyricsEnabled?"On":"Off");}
         if(changed && mediaLyricsLayout?.IsLoaded==true)ResizeToolPanel();
     }
 }

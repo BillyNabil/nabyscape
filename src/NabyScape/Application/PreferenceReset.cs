@@ -20,7 +20,7 @@ internal static class PreferenceReset
         ["Layout"]="FollowMonitorAnimation FollowMonitorDuration DockUnlocked PanelAutoHeight Width Height ClosedClockPosition Horizontal DockEdge DockVertical DockInset Top Monitor DisplayMode CompactLayout PanelWidth PanelMaxHeight PanelPadding PanelScale SectionGap".Split(' '),
         ["Content"]="NewsApiBaseUrl NewsConnected HoverFollowsWidgets Widgets Tools HoverViews FocusMinutes BreakMinutes".Split(' '),
         ["Controls"]="HoverPeek TwoStageHover HoverWidth HoverHeight HoverDelayMs HoverDetailDelayMs SwipeDistance PanelSwipe DropReveal DetachablePreviews CoverGestures WheelAction MiddleAction VolumeStep HotkeyEnabled HotkeyKey HotkeyModifiers".Split(' '),
-        ["Audio"]="MediaIntegrationEnabled MediaFollowsPlayback ExcludeBrowserMedia WaveformSource WaveformSensitivity LyricsEnabled LyricsAllLanguages LyricsAnimation LyricsTextMode LyricsOffset ClosedMediaIcon ClosedMediaContent ReactiveFeedback WaveformIdleMotion VolumeFeedback BrightnessFeedback".Split(' '),
+        ["Audio"]="MediaIntegrationEnabled MediaFollowsPlayback ExcludeBrowserMedia WaveformSource WaveformSensitivity LyricsEnabled LyricsAllLanguages LyricsFolder LyricsLocalOnly LyricsAnimation LyricsTextMode LyricsOffset ClosedMediaIcon ClosedMediaContent ReactiveFeedback WaveformIdleMotion VolumeFeedback BrightnessFeedback".Split(' '),
         ["System"]="Clock24Hour ClockSeconds ShowDate MonitorNetwork MonitorStorage MonitorProcesses".Split(' '),
         ["Launch"]="LaunchStyle".Split(' '),
         ["AI"]=Array.Empty<string>(),
@@ -69,6 +69,7 @@ internal static class PreferenceReset
             if(PremiumPreferences.Keys.Contains(key) || AppearanceTheme.Keys.Contains(key) || key is "DisplayMode" or "SettingsMaterial"
                 or nameof(Settings.NewsApiBaseUrl) or nameof(Settings.NewsConnected)
                 or nameof(Settings.ClearClipsOnRestart) or nameof(Settings.ClipRetentionHours)
+                or nameof(Settings.LyricsFolder) or nameof(Settings.LyricsLocalOnly)
                 or nameof(Settings.FullscreenQuietMode) or nameof(Settings.LyricsAllLanguages) || Categories["Application"].Contains(key))continue;
             bool nullable=Nullable.GetUnderlyingType(typeof(Settings).GetProperty(key)!.PropertyType)!=null;
             if(!json.RootElement.TryGetProperty(key,out var value) || value.ValueKind==JsonValueKind.Null && !nullable)

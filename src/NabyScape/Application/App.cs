@@ -133,6 +133,7 @@ public sealed partial class App : Application
         Audio=new(Store.Log){SpectrumEnabled=Settings.WaveformSource=="Spectrum"};Media=new(Store.Log);Media.Configure(Settings);Productivity=new(Store,Store.Log,diagnosticPath==null);Productivity.SetClipboardEnabled(Settings.ClipboardHistory);
         Productivity.ExpireClips(Settings.ClipRetentionHours,DateTimeOffset.UtcNow,Settings.ClearClipsOnRestart);
         Lyrics.AllLanguages=Settings.LyricsAllLanguages;
+        Lyrics.ConfigureLocal(Settings.LyricsFolder,Settings.LyricsLocalOnly);
         AmbientAudio=new(this);Weather=new(Store);
         Brightness=new();Brightness.Start(diagnosticPath==null && Settings.ReactiveFeedback && Settings.BrightnessFeedback);
         Calendar=new(Store);Awake=new();
@@ -242,6 +243,7 @@ public sealed partial class App : Application
         Settings.Normalize();Media.Configure(Settings);Media.SetEnabled(MediaFeaturesWanted);Brightness.Start(!diagnosticMode && Settings.ReactiveFeedback && Settings.BrightnessFeedback);Audio.SpectrumEnabled=Settings.WaveformSource=="Spectrum";ApplyAppearance();Motion.Configure(Settings);
         Productivity?.SetClipboardEnabled(Settings.ClipboardHistory);
         Lyrics.AllLanguages=Settings.LyricsAllLanguages;
+        Lyrics.ConfigureLocal(Settings.LyricsFolder,Settings.LyricsLocalOnly);
         SettingsSaveSucceeded=false;
         try { Store.Save("settings",Settings);SettingsSaveSucceeded=true; } catch(Exception ex) { Store.Log(ex);Notify("Not saved yet","These settings will apply until you close the app."); }
         ConfigureDownloads();if(Settings.NotificationDelivery is "Off" or "Windows" || NotificationPolicy.Quiet(Settings,DateTimeOffset.UtcNow))Notifications.Clear();

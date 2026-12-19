@@ -26,6 +26,8 @@
   "MediaIntegrationEnabled": true,
   "LyricsEnabled": true,
   "LyricsAllLanguages": false,
+  "LyricsFolder": "",
+  "LyricsLocalOnly": false,
   "LyricsAnimation": "Slide",
   "LyricsTextMode": "Original",
   "LyricsOffset": 0,

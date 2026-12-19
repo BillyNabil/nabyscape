@@ -12,6 +12,8 @@ public sealed partial class Settings
     public bool MediaIntegrationEnabled {get;set;}=true;
     public bool LyricsEnabled {get;set;}
     public bool LyricsAllLanguages {get;set;}
+    public string LyricsFolder {get;set;}="";
+    public bool LyricsLocalOnly {get;set;}
     public string LyricsAnimation {get;set;}="Slide";
     public string LyricsTextMode {get;set;}="Original";
     public double LyricsOffset {get;set;}
@@ -28,5 +30,6 @@ public sealed partial class Settings
         LyricsOffset=double.IsFinite(LyricsOffset)?Math.Clamp(LyricsOffset,-10,10):0;
         CountdownSoundVolume=double.IsFinite(CountdownSoundVolume)?Math.Clamp(CountdownSoundVolume,0,1):.7;
         CountdownSoundFile??="";
+        LyricsFolder??="";
     }
 }

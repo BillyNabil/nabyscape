@@ -34,6 +34,7 @@ internal static class MediaExperienceTests
     {
         LyricsProviderTests.Run(test);
         LyricsAutomaticTests.Run(test);
+        LocalLyricsTests.Run(test);
         LyricsRomajiTests.Run(test);
         test("Short vocal gaps keep lyrics while genuine instrumental breaks retain waveform",()=>
         {
