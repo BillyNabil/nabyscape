@@ -1,39 +1,241 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070a08"><title>NabyScape — Your desktop, your space.</title><meta name="description" content="Music, focus and your own AI companion. A personal island for Windows, with cover-inspired ambience and local everyday tools."><link rel="icon" href="/assets/favicon.ico"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/web3.css"><script src="/app.js" defer></script><link rel="canonical" href="https://nabyscape.vercel.app/"><meta property="og:title" content="NabyScape — Your desktop, your space."><meta property="og:description" content="Music, focus and your own AI. A personal island with cover-inspired ambience."><meta property="og:image" content="https://nabyscape.vercel.app/assets/naby-web3-social.jpg"></head>
-<body class="editorial"><a class="skip" href="#main">Skip to content</a><header class="mast"><a class="wordmark" href="/"><img src="/assets/logo.png" width="30" height="30" alt="">NabyScape</a><nav aria-label="Main navigation"><a href="#experience">Explore</a><a href="/docs/">Guide</a><a href="https://github.com/BillyNabil/nabyscape">GitHub ↗</a><a class="small-cta" href="#download">Download</a></nav></header>
-
-<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-<symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
-<symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4"/></symbol>
-<symbol id="icon-next" viewBox="0 0 24 24"><path d="m5 6 10 6-10 6Z" fill="currentColor" stroke="none"/><path d="M18 6v12" stroke="currentColor" stroke-width="2"/></symbol>
-<symbol id="icon-music" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></symbol>
-<symbol id="icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M9 3h6m-3 0v4m0 4v4l3 2m3-10 2-2"/></symbol>
-<symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
-<symbol id="icon-note" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/></symbol>
-<symbol id="icon-settings" viewBox="0 0 24 24"><path d="M3 6h8m6 0h4M3 18h4m6 0h8"/><circle cx="14" cy="6" r="3"/><circle cx="10" cy="18" r="3"/></symbol>
-<symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
-<symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NabyScape — A desktop island for Windows</title>
+  <meta name="description" content="A free, open-source island for Windows. Control music, follow live lyrics, take notes and set focus timers without leaving your work.">
+  <meta name="theme-color" content="#0a0b24">
+  <link rel="canonical" href="https://nabyscape.vercel.app/">
+  <meta property="og:title" content="NabyScape — A desktop island for Windows">
+  <meta property="og:description" content="A free, open-source island for Windows. Control music, follow live lyrics, take notes and set focus timers without leaving your work.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nabyscape.vercel.app/">
+  <meta property="og:image" content="https://nabyscape.vercel.app/assets/orbit-social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.ico">
+  <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/twilight.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/app.js" defer></script>
+  <script src="/island.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol viewBox="0 0 24 24" id="i-arrow"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-down"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-out"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-menu"><path d="M3 8h18M3 16h18"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-close"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-music"><path d="M9 17V5l12-2v12M9 9l12-2M9 17a3.3 3 0 1 1-1-2.2M21 15a3.3 3 0 1 1-1-2.2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-timer"><path d="M9 2h6m-3 0v3m-6 2L4 5m16 0-2 2M12 9v5l3 1m5-2a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-note"><path d="M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9Zm0 0v-7h7M8 8h8m-8 4h3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-star"><path d="M12 2C13.2 9 15 10.8 22 12c-7 1.2-8.8 3-10 10C10.8 15 9 13.2 2 12 9 10.8 10.8 9 12 2Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-tune"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-search"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 4.5 5.5 5.5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-plus"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-minus"><path d="M5 12h14"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-reset"><path d="M4 11a8 8 0 1 1 1 5m-1-5V5m0 6h6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-chevron"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-expand"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-orbit"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M6 12c-7 6-4 10 7 4s11-11 5-9"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-play"><path fill="currentColor" stroke="none" d="M5.5 4.7a1.4 1.4 0 0 1 2.1-1.2l13 7.3a1.4 1.4 0 0 1 0 2.4l-13 7.3a1.4 1.4 0 0 1-2.1-1.2Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-pause"><path fill="currentColor" stroke="none" d="M5 5q0-1 1-1h3q1 0 1 1v14q0 1-1 1H6q-1 0-1-1ZM14 5q0-1 1-1h3q1 0 1 1v14q0 1-1 1h-3q-1 0-1-1Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-next"><path fill="currentColor" stroke="none" d="M3 5a1 1 0 0 1 1.5-.8L16 11V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-6L4.5 19.8A1 1 0 0 1 3 19Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-windows"><path fill="currentColor" stroke="none" d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="i-github"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.9-1.37-3.9-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.43-5.31 5.72.42.36.79 1.07.79 2.15v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
 </defs></svg>
-<template id="media-demo-template"><div class="demo-player" data-playing="true">
-<div class="player-tabs" aria-hidden="true"><span class="active"><svg aria-hidden="true"><use href="#icon-music"/></svg></span><span><svg aria-hidden="true"><use href="#icon-timer"/></svg></span><span><svg aria-hidden="true"><use href="#icon-grid"/></svg></span><span><svg aria-hidden="true"><use href="#icon-note"/></svg></span><span><svg aria-hidden="true"><use href="#icon-settings"/></svg></span></div>
-<div class="player-track"><img src="/assets/afterglow-coast.png" alt="Original artwork of a volcanic coast at dusk" width="86" height="86"><div><strong class="demo-title">Afterglow</strong><span>NabyScape · demo session</span></div></div>
-<div class="player-transport"><button class="player-previous" aria-label="Previous demo track"><svg class="reverse" aria-hidden="true"><use href="#icon-next"/></svg></button><button class="player-play" aria-label="Pause demo animation" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-pause"/></svg></button><button class="player-next" aria-label="Next demo track"><svg aria-hidden="true"><use href="#icon-next"/></svg></button></div>
-<div class="player-signal" aria-hidden="true"><i style="--level:0.24;--delay:-0.0s"></i><i style="--level:0.42;--delay:-0.09s"></i><i style="--level:0.75;--delay:-0.18s"></i><i style="--level:0.5;--delay:-0.27s"></i><i style="--level:0.9;--delay:-0.36s"></i><i style="--level:0.64;--delay:-0.44999999999999996s"></i><i style="--level:0.35;--delay:-0.54s"></i><i style="--level:0.75;--delay:-0.63s"></i><i style="--level:1;--delay:-0.72s"></i><i style="--level:0.7;--delay:-0.8099999999999999s"></i><i style="--level:0.5;--delay:-0.8999999999999999s"></i><i style="--level:0.85;--delay:-0.99s"></i><i style="--level:0.4;--delay:-1.08s"></i><i style="--level:0.65;--delay:-1.17s"></i><i style="--level:0.9;--delay:-1.26s"></i><i style="--level:0.6;--delay:-1.3499999999999999s"></i><i style="--level:0.35;--delay:-1.44s"></i><i style="--level:0.7;--delay:-1.53s"></i><i style="--level:0.45;--delay:-1.6199999999999999s"></i><i style="--level:0.25;--delay:-1.71s"></i><i style="--level:0.6;--delay:-1.7999999999999998s"></i><i style="--level:0.8;--delay:-1.89s"></i><i style="--level:0.5;--delay:-1.98s"></i><i style="--level:0.35;--delay:-2.07s"></i></div>
-<div class="player-timing"><span class="player-elapsed">1:42</span><span>4:00</span></div><input class="player-seek" type="range" min="0" max="240" value="102" aria-label="Demo playback position" aria-valuetext="1 minute 42 seconds" style="--progress:42.5%">
-<div class="player-footer"><span><svg aria-hidden="true"><use href="#icon-music"/></svg>Demo session</span><span><svg aria-hidden="true"><use href="#icon-volume"/></svg>66%</span></div></div></template>
-<main id="main"><section class="web3-hero" aria-labelledby="hero-title"><div class="web3-lead"><h1 id="hero-title"><span>NABY</span><span>SCAPE<span class="lime">.</span></span></h1><p><strong>Your desktop, your space.</strong><br>Music. Focus. Your own AI.</p><div class="opening-actions"><a class="ink-button" href="#download">Get NabyScape <span aria-hidden="true">↗</span></a><a href="#experience">Explore the island</a></div><small>For Windows. Free &amp; open source.</small></div><div class="web3-art"><img src="/assets/naby-chrome.png" width="1254" height="1254" alt="Naby in black chrome with a lime reflection" fetchpriority="high"></div></section><section class="opening" aria-labelledby="experience-title"><div class="opening-text"><h2 id="experience-title">Glance.<br>Hover. Open.</h2><p>A personal island for Windows. Keep music and everyday tools close, then open up when you need more.</p></div><div class="desk" id="experience" data-state="open" data-mood="terracotta">
-<div class="ambient-cloud" aria-hidden="true"></div><div class="desk-topline"><span class="desk-live-dot" aria-hidden="true"></span><span>A little closer to your desktop.</span></div>
-<div class="demo-viewport"><div class="demo-island">
-<button class="dock-glance" data-cycle-preview aria-label="Show hover preview" hidden><img src="/assets/afterglow-coast.png" alt=""><span>Afterglow</span><span class="mini-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><time>23:41</time><span class="mini-naby" aria-hidden="true"><i></i><i></i></span></button>
-<div class="dock-hover" hidden><div class="hover-track"><img src="/assets/afterglow-coast.png" alt="Original coastal artwork"><div><strong>Afterglow</strong><span>NabyScape · demo session</span></div></div><button class="hover-open" data-cycle-preview>Open player <svg aria-hidden="true"><use href="#icon-expand"/></svg></button></div>
-<div class="dock-expanded" data-demo-player></div></div></div>
-<div class="desk-bottom"><p id="demo-caption" aria-live="polite">Your music, a little closer.</p><div class="preview-modes" role="group" aria-label="Dock preview state"><button data-preview="closed" aria-pressed="false">Closed</button><button data-preview="hover" aria-pressed="false">Hover</button><button data-preview="open" aria-pressed="true">Open</button></div></div>
-<div class="palette" role="group" aria-label="Ambience palette"><button data-palette="terracotta" aria-label="Terracotta ambience" aria-pressed="true"><i></i><span>Terracotta</span></button><button data-palette="lagoon" aria-label="Lagoon ambience" aria-pressed="false"><i></i><span>Lagoon</span></button><button data-palette="plum" aria-label="Plum ambience" aria-pressed="false"><i></i><span>Plum</span></button></div></div><p class="image-note">Interactive web demo · original artwork · no audio or device connection.</p></section>
-<section class="music-story section-pad"><div class="section-intro"><h2>Your music.<br>Its own atmosphere.</h2><p>Cover colors spill softly into the island. Playback, volume and lyrics stay within reach while your desktop stays yours.</p></div><figure class="music-frame"><div class="music-ambient" aria-hidden="true"></div><div class="music-example" data-demo-player></div><figcaption>Explore the player · illustrative web demo</figcaption></figure><div class="listening-options"><h3>Choose what stays in the dock.</h3><p>Waveform. Live lyrics. Just the title. Or nothing at all.</p><p class="fine">Latest source: timed lyrics can use Spotify, YouTube Music or Apple Music session metadata. Availability and sync depend on the track and player. Long lines crossfade as readable phrases.</p></div></section>
-<section class="everyday section-pad"><div class="section-intro"><h2>Small things.<br>Less switching.</h2><p>Keep the tools you reach for. Leave the rest off.</p></div><div class="tool-gallery"><figure><img src="/assets/focus-raw.png" alt="NabyScape timer and focus controls" loading="lazy"><figcaption><strong>A little focus.</strong><span>Timer, work and break sessions, and a separate stopwatch.</span></figcaption></figure><figure><img src="/assets/notes-raw.png" alt="Local notes inside NabyScape" loading="lazy"><figcaption><strong>A place for a thought.</strong><span>Notes, tasks and files close at hand. Originals stay where they belong.</span></figcaption></figure><figure><img src="/assets/calendar-raw.png" alt="Actual NabyScape calendar panel with sample content" loading="lazy"><figcaption><strong>A little perspective.</strong><span>Calendar and everyday planning. Weather is available for a city you choose.</span></figcaption></figure></div></section>
-<section class="companion section-pad"><div class="companion-sculpture"><img src="/assets/naby-chrome.png" width="1254" height="1254" alt="Naby companion in polished chrome" loading="lazy"></div><div><h2>Meet Naby.<br>Bring your own AI.</h2><p>Chat with files and images. Talk using a realtime provider or local speech models. Connect Hermes when you want your own agent's tools and memory.</p><a class="text-action" href="https://github.com/BillyNabil/nabyscape/blob/main/docs/assistant.md">Explore AI & voice setup ↗</a><p class="fine">AI is optional. Provider access and local speech resources are separate. The microphone starts only when you choose; wake-word listening is an explicit setting.</p></div></section>
-<section class="details-section section-pad"><div><h2>Make yourself<br>at home.</h2><p>Start with Music, Productivity, AI or Custom. Move the dock, choose your widgets, then make it feel right.</p></div><div class="detail-list"><article><h3>Try it. Undo it.</h3><p>Undo the last appearance, layout or widget change from Settings. Your saved content stays put.</p></article><article><h3>Know what's ready.</h3><p>A clear setup status and the next step for music, voice, lyrics and weather.</p></article><article><h3>Keep only what you use.</h3><p>Essentials or Custom. Hidden views reduce their work; unused audio resources are released. No fixed RAM promise.</p></article></div></section>
-<section class="current-settings section-pad"><div><h2>A clearer place<br>to begin.</h2><p>Readiness, next steps and setup built around what you use.</p></div><figure><img src="/assets/settings-home-current.png" alt="Current 2.21.1 Settings showing setup status and next actions" loading="lazy"><figcaption>Actual 2.21.1 capture · isolated sample profile</figcaption></figure></section>
-<section class="film-section section-pad" id="film"><div><h2>A moment<br>with the island.</h2><p>Actual WPF controls and transitions. The film documents an earlier release; the latest features are described above.</p></div><figure><video controls playsinline preload="none" poster="/assets/marketing-video-poster.jpg" width="1280" height="800"><source src="/assets/nabyscape-demo.mp4" type="video/mp4"> <a href="/assets/nabyscape-demo.mp4">Download demo</a></video><figcaption>29 seconds · silent · v2.10 capture · original sample content</figcaption></figure></section>
-<section class="support-section section-pad" id="support"><h2>Keep NabyScape free.</h2><p>NabyScape is made by one developer and stays free and open source. If it has earned a spot on your desktop, a small donation helps fund the next update.</p><div class="support-actions"><a class="ink-button" href="https://saweria.co/billynabil">Donate with Saweria ↗</a><a class="ink-button ghost" href="https://ko-fi.com/billynabil">Donate with Ko-fi ↗</a></div><p class="fine">Saweria accepts QRIS, e-wallets and Indonesian banks. Ko-fi accepts cards and PayPal. Donations are voluntary and unlock nothing; every feature stays free.</p></section><section class="download-section section-pad" id="download"><h2>Make it yours.</h2><a class="ink-button" href="https://github.com/BillyNabil/nabyscape/releases/latest">View the latest published release ↗</a><p>Choose the installer for your Windows architecture from the release assets.</p><p class="fine">The latest source includes the updates shown on this page. A local build is not automatically a published release. Check each release's requirements and notes. Installers are unsigned.</p><div class="download-links"><a href="https://github.com/BillyNabil/nabyscape">Build from source</a><a href="/docs/">Read the guide</a><a href="https://github.com/BillyNabil/nabyscape/issues">Report an issue</a></div></section></main>
-<footer class="mast footer"><a class="wordmark" href="/">NabyScape</a><p>Notes, tasks and preferences stay on your device.<br>Optional AI, lyrics, weather and updates contact their services.</p><a href="#support">Support NabyScape</a><a href="https://github.com/BillyNabil/nabyscape/blob/main/LICENSE">Made to be yours. MIT licensed.</a></footer></body></html>
+<header class="mast">
+  <div class="wrap header-row">
+    <a href="/" class="brand"><span class="logo" aria-hidden="true"></span>NabyScape</a>
+    <nav id="main-nav" aria-label="Main">
+      <a href="#overview" aria-current="page">Overview</a>
+      <a href="#experience">Playground</a>
+      <a href="#features">Features</a>
+      <a href="/docs/">Guide</a>
+    </nav>
+    <div class="actions">
+      <a class="git" aria-label="NabyScape on GitHub" href="https://github.com/BillyNabil/nabyscape"><svg aria-hidden="true" class="icon i-github"><use href="#i-github"/></svg></a>
+      <a class="small-button" href="#download">Download <svg aria-hidden="true" class="icon i-download"><use href="#i-download"/></svg></a>
+      <button class="menu-toggle" aria-label="Navigation menu" aria-controls="main-nav" aria-expanded="false"><svg aria-hidden="true" class="icon i-menu"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="overview" aria-labelledby="headline" data-sky="dusk">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="intro">
+        <a class="release" href="https://github.com/BillyNabil/nabyscape/releases/tag/v2.27.0"><span class="pulse"></span>v2.27.0 <span class="bar"></span> What's new <svg aria-hidden="true" class="icon i-arrow"><use href="#i-arrow"/></svg></a>
+        <h1 id="headline">Your desktop,<br><em>in sync.</em></h1>
+        <p>Music, live lyrics, focus tools, and your own AI companion in one floating island for Windows.</p>
+        <div class="cta">
+          <a class="button primary" href="#download"><svg aria-hidden="true" class="icon i-windows"><use href="#i-windows"/></svg> Download for Windows</a>
+          <a class="button watch" href="#film"><svg aria-hidden="true" class="icon i-play"><use href="#i-play"/></svg> Watch demo</a>
+        </div>
+        <div class="fine-print">Windows 10 &amp; 11 <span>·</span> Free &amp; open source</div>
+      </div>
+      <div class="showcase">
+        <div class="cosmos">
+          <div class="still" aria-hidden="true"><span></span><img src="/assets/naby.webp" width="600" height="600" alt=""></div>
+          <canvas aria-hidden="true"></canvas>
+          <button class="naby-touch" aria-label="Rotate Naby in 3D. Drag or use the left and right arrow keys." hidden><span>Drag to rotate</span></button>
+        </div>
+        <div class="mini dock" role="group" aria-label="Interactive music preview, silent">
+          <img class="cover" src="/assets/afterglow.webp" alt="" width="56" height="56">
+<div class="track"><strong data-title>Afterglow</strong><small data-artist>NabyScape</small></div><span class="wave" aria-hidden="true"></span><div class="transport">
+  <button data-track="-1" aria-label="Previous demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+  <button data-play aria-label="Pause demo track"><svg aria-hidden="true" class="icon i-pause"><use href="#i-pause"/></svg></button>
+  <button data-track="1" aria-label="Next demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+</div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap horizon">
+      <a class="explore" href="#experience"><span><svg aria-hidden="true" class="icon i-down"><use href="#i-down"/></svg></span> Scroll to explore</a>
+      <div class="sky-controls">
+        <span>Sky</span>
+        <div role="group" aria-label="Sky color">
+          <button data-swatch="dusk" aria-label="Dusk" aria-pressed="true" title="Dusk"></button>
+          <button data-swatch="aurora" aria-label="Aurora" aria-pressed="false" title="Aurora"></button>
+          <button data-swatch="midnight" aria-label="Midnight" aria-pressed="false" title="Midnight"></button>
+        </div>
+        <button class="motion" aria-label="Pause animations" title="Pause animations"><svg aria-hidden="true" class="icon i-pause"><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block playground" id="experience" aria-labelledby="try">
+    <div class="section-heading">
+      <div class="kicker"><svg aria-hidden="true" class="icon i-orbit"><use href="#i-orbit"/></svg> Playground</div>
+      <h2 id="try">Try the <em>island.</em></h2>
+      <p>Skip a song, set a timer, or jot down a thought. See how the dock changes as you open it.</p>
+    </div>
+    <div class="stage" data-size="open" data-mood="plum">
+      <div class="stage-tools">
+        <div class="switch" role="group" aria-label="Dock preview state">
+          <button data-size="closed" aria-pressed="false">Closed</button>
+          <button data-size="hover" aria-pressed="false">Hover</button>
+          <button data-size="open" aria-pressed="true">Open</button>
+        </div>
+        <div class="ambience" role="group" aria-label="Dock ambience">
+          <button data-mood="plum" aria-pressed="true" aria-label="Plum" title="Plum"></button>
+          <button data-mood="lagoon" aria-pressed="false" aria-label="Lagoon" title="Lagoon"></button>
+          <button data-mood="terracotta" aria-pressed="false" aria-label="Terracotta" title="Terracotta"></button>
+        </div>
+      </div>
+      <div class="desk">
+        <button class="glance dock" data-cycle="hover" aria-label="Show hover preview" hidden><img class="cover" src="/assets/afterglow.webp" alt="" width="56" height="56">
+<div class="track"><strong data-title>Afterglow</strong><small data-artist>NabyScape</small></div><span class="wave" aria-hidden="true"></span><time>23:41</time><span class="logo"></span></button>
+        <div class="peek dock" hidden><img class="cover" src="/assets/afterglow.webp" alt="" width="56" height="56">
+<div class="track"><strong data-title>Afterglow</strong><small data-artist>NabyScape</small></div><div class="transport">
+  <button data-track="-1" aria-label="Previous demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+  <button data-play aria-label="Pause demo track"><svg aria-hidden="true" class="icon i-pause"><use href="#i-pause"/></svg></button>
+  <button data-track="1" aria-label="Next demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+</div><button data-cycle="open" aria-label="Open dock"><svg aria-hidden="true" class="icon i-expand"><use href="#i-expand"/></svg></button></div>
+        <div class="panel dock">
+          <div class="panel-nav" role="group" aria-label="Preview widget">
+            <button data-widget="music" aria-pressed="true"><svg aria-hidden="true" class="icon i-music"><use href="#i-music"/></svg>Music</button>
+            <button data-widget="focus" aria-pressed="false"><svg aria-hidden="true" class="icon i-timer"><use href="#i-timer"/></svg>Focus</button>
+            <button data-widget="notes" aria-pressed="false"><svg aria-hidden="true" class="icon i-note"><use href="#i-note"/></svg>Notes</button>
+            <button data-cycle="closed" aria-label="Collapse dock"><svg aria-hidden="true" class="icon i-minus"><use href="#i-minus"/></svg></button>
+          </div>
+          <div id="music-widget" class="widget">
+            <div class="song"><img class="cover" src="/assets/afterglow.webp" alt="" width="56" height="56">
+<div class="track"><strong data-title>Afterglow</strong><small data-artist>NabyScape</small></div><div class="transport">
+  <button data-track="-1" aria-label="Previous demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+  <button data-play aria-label="Pause demo track"><svg aria-hidden="true" class="icon i-pause"><use href="#i-pause"/></svg></button>
+  <button data-track="1" aria-label="Next demo track"><svg aria-hidden="true" class="icon i-next"><use href="#i-next"/></svg></button>
+</div></div>
+            <div class="wave" aria-hidden="true"></div>
+            <input class="seek" type="range" min="0" max="240" value="102" aria-label="Demo playback position">
+            <div class="timing"><span id="elapsed">1:42</span><span id="duration">4:00</span></div>
+          </div>
+          <div id="focus-widget" class="widget" hidden>
+            <div class="countdown">
+              <button data-minutes="-5" aria-label="Remove five minutes"><svg aria-hidden="true" class="icon i-minus"><use href="#i-minus"/></svg></button>
+              <time id="clock" role="timer">25:00</time>
+              <button data-minutes="5" aria-label="Add five minutes"><svg aria-hidden="true" class="icon i-plus"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="timer-actions"><button id="timer-start">Start focus</button><button id="reset" aria-label="Reset timer"><svg aria-hidden="true" class="icon i-reset"><use href="#i-reset"/></svg></button></div>
+          </div>
+          <div id="notes-widget" class="widget" hidden>
+            <textarea autocomplete="off" spellcheck="false" id="note" aria-label="Try a note" maxlength="500" placeholder="Write a quick note…"></textarea>
+            <div class="timing"><span>Clears when you reload</span><span id="count">0 / 500</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="tip" aria-live="polite">Switch between Music, Focus, and Notes.</p>
+    </div>
+    <p class="caption">Interactive preview · Silent demo tracks · Nothing leaves this tab</p>
+  </section>
+
+  <section id="features" class="wrap block features" aria-labelledby="features-title">
+    <div>
+      <div class="kicker"><svg aria-hidden="true" class="icon i-star"><use href="#i-star"/></svg> Features</div>
+      <h2 id="features-title">Make it <em>yours.</em></h2>
+      <div class="choices">
+        <div class="feature"><h3><button aria-controls="detail-0" data-feature="0" aria-expanded="true"><svg aria-hidden="true" class="icon i-music"><use href="#i-music"/></svg>Music and live lyrics<svg aria-hidden="true" class="icon i-chevron"><use href="#i-chevron"/></svg></button></h3>
+          <div id="detail-0" ><p>Follow timed lyrics, seek through a track, or adjust app volumes. NabyScape picks up compatible Windows media sessions.</p><a class="text-link" href="/docs/#music">Music guide <svg aria-hidden="true" class="icon i-arrow"><use href="#i-arrow"/></svg></a></div></div>
+        <div class="feature"><h3><button aria-controls="detail-1" data-feature="1" aria-expanded="false"><svg aria-hidden="true" class="icon i-note"><use href="#i-note"/></svg>Tools for the day<svg aria-hidden="true" class="icon i-chevron"><use href="#i-chevron"/></svg></button></h3>
+          <div id="detail-1" hidden><p>Start a focus session, plan a break, or keep a file handy. Notes, tasks and calendar entries stay on your PC.</p><a class="text-link" href="/docs/#tools">Explore the tools <svg aria-hidden="true" class="icon i-arrow"><use href="#i-arrow"/></svg></a></div></div>
+        <div class="feature"><h3><button aria-controls="detail-2" data-feature="2" aria-expanded="false"><svg aria-hidden="true" class="icon i-star"><use href="#i-star"/></svg>Your own AI companion<svg aria-hidden="true" class="icon i-chevron"><use href="#i-chevron"/></svg></button></h3>
+          <div id="detail-2" hidden><p>Connect Naby to a provider, a local server, or Hermes. Chat with files, or opt into voice. Provider access and speech models are separate.</p><a class="text-link" href="/docs/#assistant">Set up Naby <svg aria-hidden="true" class="icon i-arrow"><use href="#i-arrow"/></svg></a></div></div>
+        <div class="feature"><h3><button aria-controls="detail-3" data-feature="3" aria-expanded="false"><svg aria-hidden="true" class="icon i-tune"><use href="#i-tune"/></svg>Layout and appearance<svg aria-hidden="true" class="icon i-chevron"><use href="#i-chevron"/></svg></button></h3>
+          <div id="detail-3" hidden><p>Choose Light, Dark, or Follow Windows. Change the color of the closed dock, reorder widgets, and undo your last layout change.</p><a class="text-link" href="/docs/#settings">Customize the island <svg aria-hidden="true" class="icon i-arrow"><use href="#i-arrow"/></svg></a></div></div>
+      </div>
+    </div>
+    <figure class="screen" data-shot="0">
+      <img loading="lazy" src="/assets/settings-music-current.png" width="1100" height="780" alt="Audio preferences in NabyScape Settings">
+      <figcaption>Audio settings · v2.21.1</figcaption>
+    </figure>
+  </section>
+
+  <dialog id="film" aria-labelledby="tour-title">
+    <div class="video-header"><h2 id="tour-title">NabyScape in motion</h2><button aria-label="Close video"><svg aria-hidden="true" class="icon i-close"><use href="#i-close"/></svg></button></div>
+    <video controls playsinline preload="none" poster="/assets/marketing-video-poster.jpg" width="1280" height="800" muted aria-label="Silent tour of the NabyScape Windows app">
+      <source src="/assets/nabyscape-demo.mp4" type="video/mp4">
+    </video>
+    <p>Recorded on Windows · v2.10 · 29 seconds · No audio</p>
+  </dialog>
+
+  <section class="block download" id="download" aria-labelledby="get">
+    <div class="wrap">
+      <div>
+        <div class="kicker"><svg aria-hidden="true" class="icon i-windows"><use href="#i-windows"/></svg> Windows 10 &amp; 11</div>
+        <h2 id="get">Get <em>NabyScape.</em></h2>
+        <p>Free and open source. Pick your processor and choose the installer or the portable ZIP.</p>
+        <a class="text-link" href="https://github.com/BillyNabil/nabyscape/releases/tag/v2.27.0">Release notes for v2.27.0 <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a>
+      </div>
+      <div class="packages">
+        <div class="package">
+          <h3>Intel or AMD <small>X64</small></h3>
+          <a href="https://github.com/BillyNabil/nabyscape/releases/download/v2.27.0/NabyScape-win-x64-Setup.exe" aria-label="Download x64 installer"><svg aria-hidden="true" class="icon i-download"><use href="#i-download"/></svg> Installer</a>
+          <a href="https://github.com/BillyNabil/nabyscape/releases/download/v2.27.0/NabyScape-win-x64-Portable.zip" aria-label="Download x64 portable ZIP">Portable ZIP</a>
+        </div>
+        <div class="package">
+          <h3>Windows on ARM <small>ARM64</small></h3>
+          <a href="https://github.com/BillyNabil/nabyscape/releases/download/v2.27.0/NabyScape-win-arm64-Setup.exe" aria-label="Download arm64 installer"><svg aria-hidden="true" class="icon i-download"><use href="#i-download"/></svg> Installer</a>
+          <a href="https://github.com/BillyNabil/nabyscape/releases/download/v2.27.0/NabyScape-win-arm64-Portable.zip" aria-label="Download arm64 portable ZIP">Portable ZIP</a>
+        </div>
+        <p>Requires Windows 10 build 19041 or newer. Installers are unsigned. <a href="https://github.com/BillyNabil/nabyscape/releases/download/v2.27.0/SHA256SUMS">Verify checksums</a> or <a href="/docs/#install">read the installation guide</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap support" id="support">
+    <div><h2>Support NabyScape</h2><p>Donations help one developer keep every feature free.</p></div>
+    <div><a class="text-link" href="https://saweria.co/billynabil">Saweria <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a><a class="text-link" href="https://ko-fi.com/billynabil">Ko-fi <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a></div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="/" class="brand"><span class="logo" aria-hidden="true"></span>NabyScape</a>
+    <span>Made by <a href="https://github.com/BillyNabil">BillyNabil</a> · <a href="https://github.com/BillyNabil/nabyscape/blob/main/LICENSE">MIT license</a></span>
+    <div><a href="/docs/#privacy">Privacy</a><a href="#support">Support</a><a href="https://github.com/BillyNabil/nabyscape/issues">Issues <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a><a href="https://github.com/BillyNabil/nabyscape">GitHub <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a></div>
+  </div>
+</footer>
+</body>
+</html>

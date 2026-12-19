@@ -1,0 +1,12 @@
+{
+  "name": "nabyscape-scene",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild scene.js --bundle --format=esm --target=es2020 --minify --legal-comments=inline --outfile=../../website/assets/naby-scene.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

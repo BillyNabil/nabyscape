@@ -1,0 +1,51 @@
+body { background:linear-gradient(180deg,#08091d38 0,#090a18 485px),url('/assets/twilight.webp') center top/100% 490px no-repeat }
+main { padding:calc(var(--nav) + 72px) 0 110px }
+.guide-hero { padding-bottom:72px }
+h1 { font-size:clamp(65px,7vw,108px);margin-bottom:24px }
+.guide-hero p { color:#e7e8f7;max-width:540px;text-wrap:balance }
+.reader { display:grid;grid-template-columns:minmax(224px,26%) minmax(0,780px);gap:clamp(45px,7vw,120px);align-items:start }
+aside { position:sticky;top:28px;max-height:calc(100svh - 52px);overflow:auto;scrollbar-width:thin;padding:4px }
+.search { display:flex;align-items:center;gap:10px;background:#17182d;border:1px solid var(--line);padding:12px 16px;border-radius:15px;color:#dad8f1 }
+.search:focus-within { outline:2px solid var(--iris);outline-offset:1px }
+.search input { border:0;background:none;width:100%;min-width:0;outline:none;color:var(--ink) }
+.search input::placeholder { color:#b2b2c9 }
+.search kbd { color:var(--quiet);font:14px Manrope,sans-serif;padding:1px 7px;border:1px solid var(--line);border-radius:6px }
+#guide-search-status { margin:24px 12px 12px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--iris) }
+aside nav { display:grid;gap:2px }
+aside a { padding:8px 13px;color:var(--quiet);border-radius:10px;font-size:15px }
+aside a:hover,aside a[aria-current] { color:var(--ink);background:#ffffff0f }
+aside a:focus-visible { outline-offset:-2px }
+.guide-topic { scroll-margin-top:15px;padding:58px 0;border-bottom:1px solid var(--line) }
+.guide-topic:first-child,.guide-topic:not([hidden]):not(.guide-topic:not([hidden]) ~ *) { padding-top:6px }
+.guide-topic .kicker { font-size:12px;margin-bottom:16px }
+.guide-topic h2 { font-size:clamp(33px,3.2vw,49px);letter-spacing:-.05em }
+.guide-topic h3 { font-size:22px;margin:32px 0 12px }
+.guide-topic p,li { color:#cbcbdf;font-size:17px;line-height:1.78;margin-top:18px }
+.guide-topic strong,li::marker { color:#f9f8ff }
+.guide-topic ol { padding-left:22px;margin-top:20px }
+.guide-topic li { padding-left:9px;margin-top:12px }
+details { background:#141527;padding:0 22px;border-radius:16px;margin:14px 0 }
+summary { padding:18px 0;cursor:pointer;font-weight:700 }
+summary::marker { color:var(--iris) }
+details p { padding:0 0 22px;margin-top:0!important }
+details img { margin:auto;padding-bottom:24px }
+pre,code,.keys kbd { font:500 .88em/1.7 Consolas,monospace;color:#e6e1ff;background:#191932;padding:3px 6px;border-radius:6px;overflow-wrap:anywhere }
+pre { margin-top:20px;padding:22px;border-radius:14px;white-space:pre-wrap;font-size:15px }
+pre code { font-size:inherit;padding:0 }
+.keys div { display:grid;grid-template-columns:minmax(144px,30%) 1fr;align-items:center;padding:13px 0;gap:8px;border-bottom:1px solid var(--line) }
+.keys dd { margin:0;color:#dcdcf4 }
+#no-results button { color:var(--iris);text-decoration:underline }
+#topics>.text-link { margin-top:32px }
+@media(max-width:820px){
+  body { background-size:auto,auto 445px }
+  main { padding-top:calc(var(--nav) + 45px) }
+  .guide-hero { padding-bottom:35px }
+  .reader { display:block }
+  aside { position:relative;top:auto;max-height:none;margin-bottom:38px }
+  aside nav { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px }
+  aside a { font-size:13px;background:#18182bcc;padding:10px }
+  .guide-topic p,li,.keys { font-size:16px }
+  .guide-topic { padding:42px 0 }
+  .keys div { grid-template-columns:minmax(130px,34%) 1fr }
+}
+@media(max-width:370px){aside nav { grid-template-columns:1fr }.keys div { grid-template-columns:1fr }}

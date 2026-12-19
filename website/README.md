@@ -1,27 +1,36 @@
 # NabyScape website
 
-A buildless, dependency-free product site. Near-black surfaces, self-hosted Manrope, lime accents, a chrome Naby hero and a black dock stage with Terracotta, Lagoon and Plum ambience. The home page includes crisp HTML Closed/Hover/Open preview states with original coastal artwork, actual app captures, local AI/voice information, recent Settings captures and a published-release link that does not pretend local source is already released.
+The [home page](https://nabyscape.vercel.app/) and [searchable guide](https://nabyscape.vercel.app/docs/) are static files. This directory is the entire Vercel deployment. There is no runtime package install, external CDN, analytics, audio capture or provider call.
 
-## Preview
+## Local preview
+
+Run these commands from the repository root in separate terminals.
 
 ```powershell
 python -m http.server 8124 --bind 127.0.0.1 --directory website
 node tools/check-website.mjs
 ```
 
-Home: `http://127.0.0.1:8124/` · Guide: `/docs/`
+Visit [localhost](http://127.0.0.1:8124/) and [the guide](http://127.0.0.1:8124/docs/). The browser uses relative site routes and dynamically imports the local scene module over HTTP.
 
-- `web3.css` adapts the owner-selected README direction to the responsive website. The chrome artwork and social image share the README sources; Manrope includes its OFL license.
-- `home.css` scopes the underlying home composition; `styles.css` retains the guide layout primitives.
-- `guide-refresh.css` gives the guide the same dark palette.
-- `app.js` owns dock state/palette choices, demo play/pause, track switching, seek controls and guide filtering. The player is a labeled illustration, not live playback. Reduced motion is respected; ambience and waveform motion pause outside their own viewport and when the browser is hidden.
-- Latest Settings screenshots are actual 2.21.1 WPF captures from an isolated fixture. Older music/tool imagery and the silent demo remain labeled as earlier captures.
-- No analytics, account, audio capture, provider calls or API keys exist in this website.
+## Updating the model
 
-## Hosting
+The source is [scene.js](../tools/site-3d/scene.js). Rebuild the browser module only when the model or its dependencies change. Commit the resulting `assets/naby-scene.js` with the source. Keep the Three.js MIT notice in `assets/three-LICENSE.txt`.
 
-Live website: https://nabyscape.vercel.app/ · Guide: https://nabyscape.vercel.app/docs/
+```powershell
+npm ci --prefix tools/site-3d
+npm --prefix tools/site-3d run build
+node tools/check-website.mjs
+```
 
-Deployed as the new `nabyscape` Vercel project on 24 October 2026, following the owner's request. The earlier Sites project was unavailable in the connected account and was not modified.
+## Regression checklist
 
-`vercel.json` serves this directory directly with no build or framework. From `website/`, use `vercel deploy --prod` to publish later changes to the linked project. Project linkage stays in the ignored `.vercel/` directory. No Git integration is configured; a local edit alone does not publish an update.
+- At 320, 390, 768, 1024 and 1440 px, check text fit, mobile menu, keyboard focus, and anchor targets. Test the three skies, pause, reduced motion, pointer rotation, a tab switch and WebGL disabled.
+- Verify play, next, previous and seek across all dock sizes. Test the timer across a tab switch. Check that changing widgets preserves a note and reloading clears it. Demo tracks are silent.
+- Confirm the video opens both from Watch demo and `/#film`, closes with Escape and stops playing. Check the feature gallery and all four Windows download links against the published release.
+- Search the guide with /, test multiple words, a zero-result query, Enter, Escape, direct links and browser history.
+- When releasing a desktop build, update the website package links, release notes, supported versions and guide together. Keep source-only changes separate from the published packages.
+
+## Deployment
+
+The linked Vercel project is `nabyscape`. Its project link stays in the ignored `.vercel/` directory. Production deployment is independent of GitHub. After verifying the project with the Vercel CLI, deploy the contents of `website/` from that directory and check the public home and guide. A site update does not create a desktop release.

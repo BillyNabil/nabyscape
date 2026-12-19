@@ -1,6 +1,6 @@
 <p align="center"><a href="https://trendshift.io/repositories/315457"><img src="https://trendshift.io/api/badge/trendshift/repositories/315457/daily?language=C%23" alt="Trendshift #8 C# Repository of the Day, November 7, 2026" width="250" height="55"></a></p>
 
-<p align="center"><a href="https://nabyscape.vercel.app/"><img src="Assets/showcase/readme-web3-cover.jpg" width="100%" alt="NabyScape: a black and chrome Naby companion, lime accents and a compact Windows dock."></a></p>
+<p align="center"><a href="https://nabyscape.vercel.app/"><img src="website/assets/orbit-social.jpg" width="100%" alt="NabyScape for Windows, with the chrome companion and music island floating above a twilight sky."></a></p>
 
 <p align="center"><a href="https://github.com/BillyNabil/nabyscape/releases/latest"><strong>Download for Windows ↗</strong></a> &nbsp; · &nbsp; <a href="https://nabyscape.vercel.app/">Website</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="#support-nabyscape">Support ♥</a> &nbsp; · &nbsp; <a href="LICENSE">MIT licensed</a></p>
 
@@ -8,13 +8,17 @@ NabyScape brings music controls, everyday tools and an optional AI companion int
 
 **Current release: [2.27.0](https://github.com/BillyNabil/nabyscape/releases/tag/v2.27.0).** Windows 10/11 packages are available for x64 and ARM64. Explore the [live website](https://nabyscape.vercel.app/), [release notes](docs/releases/v2.27.0.md) or [website source](website/).
 
+[**Try the island in your browser**](https://nabyscape.vercel.app/#experience) · [Search the guide](https://nabyscape.vercel.app/docs/) · [Watch the Windows tour](https://nabyscape.vercel.app/#film)
+
+**On main since 2.27.0** · The desktop source adds optional fullscreen hover blocking, clipboard expiry, all-language lyric search, continuous wheel navigation and mixer filtering by output. It also refreshes late album covers and supports language hints for external speech recognition. These changes are available to [build from source](#build--verify). The published packages remain at 2.27.0. [How to use the new settings](docs/guide.md#changes-on-main-after-2270).
+
 ## Your music, within reach
 
-<p align="center"><a href="https://nabyscape.vercel.app/#experience"><img src="Assets/showcase/readme-web3-states.jpg" width="100%" alt="NabyScape in its closed, hover and open states, illustrated with the current web player."></a><br><sub>Illustrative dock states. Original artwork. <a href="https://nabyscape.vercel.app/#experience">Try the interactive demo ↗</a></sub></p>
+<p align="center"><a href="https://nabyscape.vercel.app/#experience"><img src="Assets/showcase/readme-web3-states.jpg" width="100%" alt="NabyScape in its closed, hover and open states, illustrated with the original web player."></a><br><sub>Illustrative dock states. Original artwork. <a href="https://nabyscape.vercel.app/#experience">Try the interactive demo ↗</a></sub></p>
 
 Choose **Waveform**, **Live lyrics**, **Song title** or **None** for the closed dock. Long lyric lines become readable phrases with gentle crossfades. Live lyrics automatically uses the waveform when lyrics are unavailable, before the first line, or during timestamped instrumental/blank sections, then returns to the next vocal line. Hover keeps the familiar artwork, playback and volume controls. None leaves your music playing while the dock shows idle or your timer.
 
-Playback, seeking, media-source selection, output switching and an app mixer use Windows media/audio support. Automatic lyrics match track title, artist and duration across LRCLIB, BiniLyrics, BetterLyrics and LyricsPlus, skipping detected languages outside English, Japanese and Korean. The compact Lyrics menu also offers 14 manual sources, local LRC import and Original/Japanese Romaji display. Romaji conversion works offline in a short-lived process; generated kanji readings can differ from sung readings. Spotify, YouTube Music and Apple Music sessions can use the same lookup when their player supplies usable metadata and timing. Coverage and sync vary; a compatible session is not a guarantee that a song has lyrics. Import a timed `.lrc` file when needed. No private music-service lyrics API is scraped.
+Playback, seeking, media-source selection, output switching and an app mixer use Windows media/audio support. Automatic lyrics match track title, artist and duration across LRCLIB, BiniLyrics, BetterLyrics and LyricsPlus. By default, results are filtered to English, Japanese and Korean. The compact Lyrics menu also offers 14 manual sources, local LRC import and Original/Japanese Romaji display. Romaji conversion works offline in a short-lived process; generated kanji readings can differ from sung readings. Spotify, YouTube Music and Apple Music sessions can use the same lookup when their player supplies usable metadata and timing. Coverage and sync vary; a compatible session is not a guarantee that a song has lyrics. Import a timed `.lrc` file when needed. No private music-service lyrics API is scraped.
 
 Cover-inspired ambience supports a single color, a blend or your own palette. Tune direction, softness, spread and measured audio response. Idle, None and tucked states stay quiet and black. Reduce Motion is respected.
 
@@ -79,7 +83,7 @@ Notes, tasks, settings and shelf references stay in your Windows profile. Turnin
 
 [Watch the 29-second app tour →](https://github.com/BillyNabil/nabyscape/releases/download/v2.10.0/NabyScape-demo.mp4) · Silent · v2.10 recording
 
-The film and Focus/Notes captures document the actual **v2.10** app. The dock-state scene is a web illustration; the Settings image is a fresh **2.26** capture. The chrome Naby is original brand artwork. [Capture provenance](docs/showcase.md) · [Current verification](docs/releases/v2.26.1-verification.md) · [Visual sources](docs/readme-web3-refresh.md).
+The film and Focus/Notes captures document the actual **v2.10** app. The dock-state scene is a web illustration; the Settings image is a fresh **2.26** capture. The cover uses the interactive Three.js scene from the website. [Artwork notes](website/DESIGN.md). [Capture provenance](docs/showcase.md) · [Current verification](docs/releases/v2.27.0-verification.md) · [Visual sources](docs/readme-web3-refresh.md).
 
 ## Support NabyScape
 
