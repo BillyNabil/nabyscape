@@ -70,6 +70,18 @@ internal static class MediaFixture
             await app.Media.Command("previous");await Task.Delay(450);await app.Media.Refresh();
             check("Previous returns to the original playlist item",app.Media.Title=="NabyScape diagnostic 1");
             if(verifyArtwork!=null)await verifyArtwork();
+            // Change only the picture, keeping title, artist and player identity.
+            var before=app.Media.Artwork;string newCover=Path.Combine(directory,"fixture-replacement.png");
+            var replacement=new System.Windows.Media.DrawingVisual();
+            using(var dc=replacement.RenderOpen())dc.DrawRectangle(UI.Brush("#0A84FF"),null,new System.Windows.Rect(0,0,48,48));
+            var frame=new System.Windows.Media.Imaging.RenderTargetBitmap(48,48,96,96,System.Windows.Media.PixelFormats.Pbgra32);frame.Render(replacement);
+            var encoder=new System.Windows.Media.Imaging.PngBitmapEncoder();encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(frame));
+            using(var output=File.Create(newCover))encoder.Save(output);
+            var current=list.CurrentItem;var display=current.GetDisplayProperties();
+            display.Thumbnail=Windows.Storage.Streams.RandomAccessStreamReference.CreateFromFile(await Windows.Storage.StorageFile.GetFileFromPathAsync(newCover));
+            current.ApplyDisplayProperties(display);
+            for(int i=0;i<20 && ReferenceEquals(before,app.Media.Artwork);i++)await Task.Delay(150);
+            check("Same-title media event replaces the old thumbnail without toggling the source",app.Media.Title=="NabyScape diagnostic 1" && app.Media.Artwork!=null && !ReferenceEquals(before,app.Media.Artwork));
             if(original!=null)
             {app.Media.Select(original);await app.Media.Refresh();check("Session selector switches back to the prior media app",app.Media.Selected?.SourceAppUserModelId==original.SourceAppUserModelId);}
             player.Pause();player.Source=null;

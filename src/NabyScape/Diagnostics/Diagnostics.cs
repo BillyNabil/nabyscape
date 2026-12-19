@@ -149,6 +149,12 @@ internal static class Diagnostics
 
             if(Environment.GetCommandLineArgs().Contains("--assistant-presentation-only")){await AssistantPresentationDiagnostics.Run(app,overlay,directory,Check);return;}
 
+            if(Environment.GetCommandLineArgs().Contains("--media-session-only"))
+            {
+                await MediaFixture.Verify(app,directory,Check,line=>report.Add(line));
+                return;
+            }
+
             if(Environment.GetCommandLineArgs().Contains("--media-footer-only")){await MediaFooterDiagnostics.Run(app,overlay,directory,Check);return;}
 
             if(Environment.GetCommandLineArgs().Contains("--minimal-widgets-only")){await MinimalWidgetsDiagnostics.Run(app,overlay,directory,Check);return;}

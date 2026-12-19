@@ -169,18 +169,21 @@ public sealed class MediaService : IDisposable
         CanToggle=controls?.IsPlayPauseToggleEnabled==true;CanNext=controls?.IsNextEnabled==true;CanPrevious=controls?.IsPreviousEnabled==true;CanSeek=controls?.IsPlaybackPositionEnabled==true;}
         catch(Exception ex){log(ex);Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;}
     }
-    public async Task Refresh()
+    private byte[]? artworkHash;
+    public Task Refresh()=>RefreshMetadata(true);
+    private async Task RefreshMetadata(bool checkLateCover)
     {
         var version=++generation; var session=selected;
         try
         {
-            if(session==null) { timelineStamp=0;timelineSample=(0,0);Title="Nothing playing";Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
+            if(session==null) { timelineStamp=0;timelineSample=(0,0);Title="Nothing playing";Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;artworkHash=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
             var p=await session.TryGetMediaPropertiesAsync();
             if(disposed || version!=generation)return;
-            if(p==null){Artwork=null;Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return;}
+            if(p==null){Artwork=null;artworkHash=null;Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return;}
             // SMTC can deliver the new cover after the title, with identical text metadata.
             // Re-read on metadata events. Playback and timeline events do not load images.
             ImageSource? artwork=null;
+            byte[]? newHash=null;
             if(p.Thumbnail is { } thumbnail)
             {
                 try
@@ -189,19 +192,41 @@ public sealed class MediaService : IDisposable
                     if(stream.Size>0 && stream.Size<=10*1024*1024)
                     {
                         using var managed=stream.AsStreamForRead();
-                        var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.DecodePixelWidth=160;
-                        bitmap.StreamSource=managed;bitmap.EndInit();bitmap.Freeze();artwork=bitmap;
+                        // Media players can reuse the same stream reference with new bytes.
+                        // Cache by content so an unchanged image never restarts its transition.
+                        if(managed.CanSeek)
+                        {
+                            newHash=await System.Security.Cryptography.SHA256.HashDataAsync(managed);
+                            if(disposed || version!=generation)return;
+                            if(artworkHash!=null && newHash.AsSpan().SequenceEqual(artworkHash))artwork=Artwork;
+                            managed.Position=0;
+                        }
+                        if(artwork==null)
+                        {
+                            var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.DecodePixelWidth=160;
+                            bitmap.StreamSource=managed;bitmap.EndInit();bitmap.Freeze();artwork=bitmap;
+                        }
                     }
                 }
-                catch(Exception ex) when(ex is System.Runtime.InteropServices.COMException or IOException or NotSupportedException or ArgumentException) { /* Artwork is optional; playback metadata and commands remain usable. */ }
+                catch(Exception ex) when(ex is System.Runtime.InteropServices.COMException or IOException or NotSupportedException or FormatException or ArgumentException) { /* Artwork is optional; playback metadata and commands remain usable. */ }
             }
             if(disposed || version!=generation) return;
-            Title=string.IsNullOrWhiteSpace(p.Title) ? "Untitled media" : p.Title;
-            Artist=string.IsNullOrWhiteSpace(p.Artist) ? session.SourceAppUserModelId : p.Artist;
-            ReadPlayback(session);
+            string title=string.IsNullOrWhiteSpace(p.Title) ? "Untitled media" : p.Title;
+            string artist=string.IsNullOrWhiteSpace(p.Artist) ? session.SourceAppUserModelId : p.Artist;
+            bool recheck=checkLateCover && (Title!=title || Artist!=artist) && (artwork==null || ReferenceEquals(Artwork,artwork));
+            Title=title;Artist=artist;ReadPlayback(session);
+            artworkHash=artwork==null?null:newHash;
             Artwork=artwork;Changed?.Invoke();
+            // Some browser sessions publish the old thumbnail with a new title and
+            // replace it later without another event. Retry once, never on a timer loop.
+            if(recheck && !disposed && version==generation)_=CheckLateArtwork(version);
         }
         catch(Exception ex) { if(disposed || version!=generation)return;log(ex);Artist="Media session unavailable";CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke(); }
+    }
+    private async Task CheckLateArtwork(int version)
+    {
+        await Task.Delay(1200);
+        if(!disposed && generation==version)await RefreshMetadata(false);
     }
     public async Task Command(string command)
     {
