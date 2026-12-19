@@ -10,6 +10,12 @@ internal enum MediaTimelineState { None, ReadOnly, Seekable }
 
 internal static class MediaTimelinePolicy
 {
+    // The expanded slider runs from the thumb center at minimum to its center at maximum.
+    internal static double Fraction(double x,double width,double thumb=0)
+    {
+        if(!double.IsFinite(x) || !double.IsFinite(width) || !double.IsFinite(thumb) || width<=thumb || thumb<0)return 0;
+        return Math.Clamp((x-thumb/2)/(width-thumb),0,1);
+    }
     internal static MediaTimelineState State(double duration,bool canSeek)=>double.IsFinite(duration) && duration>0?canSeek?MediaTimelineState.Seekable:MediaTimelineState.ReadOnly:MediaTimelineState.None;
 }
 

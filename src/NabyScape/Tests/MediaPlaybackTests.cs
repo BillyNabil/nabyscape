@@ -18,6 +18,13 @@ internal static class MediaPlaybackTests
             using var media=new MediaService(ex=>throw ex){DiagnosticFixture=true};media.DiagnosticPlayback(true);Assert(media.TimelineState==MediaTimelineState.Seekable);
             media.SelectNone();Assert(media.TimelineState==MediaTimelineState.None && media.Timeline()==(0d,0d));
         });
+        test("Expanded seek hit positions match preview fractions and clamp outside the track",()=>
+        {
+            foreach(double f in new[]{0,.125,.5,.875,1})
+                Assert(MediaTimelinePolicy.Fraction(6+400*f,412,12)==MediaTimelinePolicy.Fraction(400*f,400));
+            Assert(MediaTimelinePolicy.Fraction(-4,400)==0 && MediaTimelinePolicy.Fraction(450,400)==1);
+            Assert(MediaTimelinePolicy.Fraction(double.NaN,400)==0 && MediaTimelinePolicy.Fraction(5,0)==0);
+        });
         test("Timeline interpolates sparse player updates and survives a missing update stamp",()=>
         {
             var t0=new DateTimeOffset(2026,11,14,12,0,0,TimeSpan.Zero);var start=TimeSpan.Zero;var end=TimeSpan.FromSeconds(200);var clock=new MediaTimelineClock();

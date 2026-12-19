@@ -31,6 +31,14 @@ internal static class MediaFooterDiagnostics
         typeof(MediaService).GetProperty("Title")!.SetValue(app.Media,"Evening light");typeof(MediaService).GetProperty("Artist")!.SetValue(app.Media,"Original artwork · local demo");
         var art=new DrawingVisual();using(var dc=art.RenderOpen()){dc.DrawRectangle(UI.Brush("#D6C65D"),null,new Rect(0,0,120,120));dc.DrawEllipse(UI.Brush("#B3A241"),null,new Point(50,55),34,34);dc.DrawEllipse(null,new Pen(UI.Brush("#756C34"),2),new Point(50,55),18,18);}var artwork=new RenderTargetBitmap(120,120,96,96,PixelFormats.Pbgra32);artwork.Render(art);artwork.Freeze();typeof(MediaService).GetProperty("Artwork")!.SetValue(app.Media,artwork);
         island.Reveal(false);island.SelectPage("media",false);app.PublishUpdate(RuntimeChange.Media);await Task.Delay(180);
+        var previewRow=typeof(OverlayWindow).GetMethod("SetPreviewTimelineRow",flags)!;
+        previewRow.Invoke(island,new object[]{false});
+        check("Unavailable position message has its own preview row above the waveform",
+            Grid.GetRow(Field<DockPanel>("peekTimes"))<Grid.GetRow(Field<ActivityVisual>("peekWave")) &&
+            Field<ProgressBar>("peekProgress").Visibility==Visibility.Collapsed);
+        previewRow.Invoke(island,new object[]{true});
+        check("Published timeline restores the regular preview row and progress",Grid.GetRow(Field<DockPanel>("peekTimes"))==2 &&
+            Field<ProgressBar>("peekProgress").Visibility==Visibility.Visible);
         var controls=Field<MediaControls>("mediaControls");double closedHeight=island.PaintedHeight;
         check("Media footer exposes source, volume and a direct mixer shortcut",controls.SourceButton.IsVisible && controls.VolumeButton.IsVisible &&
             Diagnostics.Descendants(controls).OfType<Button>().Any(b=>b.IsVisible && AutomationProperties.GetName(b)=="Open audio mixer"));
@@ -38,6 +46,10 @@ internal static class MediaFooterDiagnostics
         Click(controls.VolumeButton);await Task.Delay(70);island.UpdateLayout();
         check("Volume mounts the original Windows slider",Field<Slider>("volume").IsVisible && Diagnostics.Descendants(controls.Popover).Contains(Field<Slider>("volume")));
         check("Mute, mixer, devices and microphone remain accessible",new[]{"Mute or unmute","Open volume mixer","Audio devices and microphone"}.All(name=>Diagnostics.Descendants(controls.Popover).OfType<Button>().Any(button=>AutomationProperties.GetName(button)==name)));
+        var deviceButton=Diagnostics.Descendants(controls.Popover).OfType<Button>().Single(b=>AutomationProperties.GetName(b)=="Audio devices and microphone");
+        var glyph=(FrameworkElement)deviceButton.Content;
+        var glyphBounds=glyph.TransformToAncestor(deviceButton).TransformBounds(new Rect(glyph.RenderSize));
+        check("Output device chevron fits inside the padded button",glyphBounds.Width>=12 && glyphBounds.Left>=deviceButton.Padding.Left && glyphBounds.Right<=deviceButton.ActualWidth-deviceButton.Padding.Right);
         check("Volume disclosure opens below the footer without covering playback",controls.Popover.TransformToAncestor(controls).Transform(new Point()).Y>=controls.VolumeButton.TransformToAncestor(controls).Transform(new Point(0,controls.VolumeButton.ActualHeight)).Y);Capture("media-volume-integrated");
         check("Open popover defers cursor following",(bool)typeof(OverlayWindow).GetProperty("FollowInteraction",flags)!.GetValue(island)!);
         Escape();check("Escape dismisses before collapsing the dock",!controls.IsOpen && island.IsExpanded);

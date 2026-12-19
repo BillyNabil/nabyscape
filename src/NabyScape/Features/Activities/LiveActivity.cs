@@ -12,7 +12,7 @@ internal sealed class ActivityVisual : FrameworkElement,IInkAware
     private readonly double[] history=new double[25];
     private readonly double[] levels=new double[25];
     internal double WaveLevel(int index)=>levels[index];
-    private double envelope,progress,pulse=1,levelFloor,levelCeiling=.15;
+    private double envelope,progress,pulse=1,levelFloor,levelCeiling=.15,flatSeconds;
     private bool countdown,focus;
     private static readonly Brush focusColor=UI.Brush("#30D158"),timerColor=UI.Brush("#FF9F0A");
     private static readonly Pen trackPen=new(UI.Brush("#353537"),1.8),focusPen=new(focusColor,1.8){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round},timerPen=new(timerColor,1.8){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
@@ -42,7 +42,17 @@ internal sealed class ActivityVisual : FrameworkElement,IInkAware
             target=.22*Math.Sqrt(peak)+.78*dynamics;
         }
         if(!animate){levelFloor=0;levelCeiling=.15;}
-        if(animate && decorative && peak<.002)target=Math.Max(target,.055+.035*Math.Sin(seconds*3.1)+.02*Math.Sin(seconds*5.7));
+        // Some loopback drivers return valid frames containing only zeros even while
+        // the app meter reports sound. Fall back as a whole, preserving silent bins in real music.
+        bool measuredBands=false;
+        if(spectrum is {Count:25})
+            for(int band=0;band<25;band++)if(float.IsFinite(spectrum[band]) && spectrum[band]>.002f){measuredBands=true;break;}
+        // Keep actual short rests silent. Only use decorative motion for sustained
+        // flat frames when the user has opted into the quiet-playback fallback.
+        flatSeconds=animate && !measuredBands && peak<.002 && spectrum is {Count:25}?flatSeconds+dt:0;
+        if(flatSeconds>0 && flatSeconds<1.2)measuredBands=true;
+        bool idle=animate && decorative && !measuredBands && peak<.002;
+        if(idle)target=.12+.04*Math.Sin(seconds*3.1)+.03*Math.Sin(seconds*5.7);
         double before=envelope;envelope=animate?target+(envelope-target)*Math.Exp(-dt/(target>envelope?.018:.09)):0;
         if(!animate)Array.Clear(history);
         if(envelope<.001)envelope=0;
@@ -55,7 +65,11 @@ internal sealed class ActivityVisual : FrameworkElement,IInkAware
             double recent=Math.Clamp(history[delay]+(envelope-history[0])*Math.Exp(-delay*.12),0,1);
             double transient=Math.Abs(history[delay]-history[Math.Min(24,delay+3)]);
             double gain=.62+.38*((i*11+3)%17)/16d;
-            double targetBar=spectrum is {Count:25}?Math.Clamp(Math.Pow(spectrum[i],1.5)*sensitivity,0,1):Math.Clamp((recent*gain+transient*(.45+.55*(i%3)/2d))*sensitivity,0,1);
+            double amplitude=recent*gain+transient*(.45+.55*(i%3)/2d);
+            if(idle)amplitude=envelope*(1.05+.7*Math.Sin(seconds*(2.6+i%5*.45)+i*1.81));
+            float bandValue=measuredBands?spectrum![i]:0;
+            double level=measuredBands?Math.Pow(float.IsFinite(bandValue)?Math.Clamp(bandValue,0,1):0,1.5):amplitude;
+            double targetBar=Math.Clamp(level*sensitivity,0,1);
             double old=levels[i],response=targetBar>old?.009+.001*(i%3):.065+.007*(i%4);
             levels[i]=animate?targetBar+(old-targetBar)*Math.Exp(-dt/response):0;
             if(levels[i]<.0001)levels[i]=0;
@@ -182,7 +196,7 @@ public sealed partial class OverlayWindow
         }
         if(peeking && !assistantPeeking && timelineDuration>0 && app.Media.Playing && !peekSeeking)peekProgress.Value=Math.Clamp((timelineElapsed+(now-timelineAt).TotalSeconds)/timelineDuration,0,1);
         else if(peeking && !assistantPeeking && session!=null)peekProgress.Value=session.Progress(now);
-        if(expanded && activePage=="media" && timelineDuration>0 && app.Media.Playing && !seekSlider.IsMouseCaptureWithin && !seekSlider.IsKeyboardFocusWithin && !seekDelay.IsEnabled)
+        if(expanded && activePage=="media" && timelineDuration>0 && app.Media.Playing && !seekSlider.IsMouseCaptureWithin && !seekDelay.IsEnabled)
         {
             updating=true;try{seekSlider.Value=Math.Clamp((timelineElapsed+(now-timelineAt).TotalSeconds)/timelineDuration,0,1);}finally{updating=false;}
         }

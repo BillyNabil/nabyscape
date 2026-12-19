@@ -72,6 +72,11 @@ public sealed partial class OverlayWindow
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(()=>{if(NotificationCenterOpen)ResizeNotificationCenter();}));
         ControlFeedback.Notice(noticeCard,app.Settings.NotificationAnimation);
         // Opening from the tray or a shortcut: take focus so Esc and clicking elsewhere close it.
+        // The center is opened explicitly and can shrink away from the pointer.
+        // Keep it open like a click-opened panel, even when focus was already here.
+        automaticPreview=false;activityDismiss.Stop();
+        outside?.Dispose();
+        outside=DiagnosticRun?null:new OutsideClick(this,Collapse,p=>VisiblePoint(p) || OwnedPopupOpen);
         if(!DiagnosticRun)Activate();
         app.Notifications.MarkAllRead();
     }

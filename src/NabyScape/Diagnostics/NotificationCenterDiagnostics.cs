@@ -40,6 +40,10 @@ internal static class NotificationCenterDiagnostics
         Capture("panel-with-bell");
         bells.FirstOrDefault()?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));await Task.Delay(400);
         check("The bell opens the notification center",island.NotificationCenterOpen && !island.IsExpanded);
+        island.DiagnosticPointerPresent=false;
+        var leave=Field<System.Windows.Threading.DispatcherTimer>("leaveDelay");
+        leave.Start();await Task.Delay(420);
+        check("A smaller notification center stays open when the pointer leaves the new bounds",!leave.IsEnabled && island.NotificationCenterOpen);
         Capture("notification-center");
         check("Opening the center marks everything read",app.Notifications.Unread==0);
         var card=Field<Border>("noticeCard");
