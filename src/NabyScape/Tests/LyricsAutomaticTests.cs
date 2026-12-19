@@ -73,6 +73,10 @@ internal static class LyricsAutomaticTests
             var choices=new[]{Choice("Song","Other",180),Choice("Song (Live)","Artist",180),Choice("Song","Artist",210),Choice("Song","Artist",184),Choice("Song","Artist",180)};
             Assert(LyricsMetadata.Best(choices,new("Song","Artist"),180)==choices[4]);
             Assert(LyricsMetadata.Best(choices.Take(3),new("Song","Artist"),180)==null);
+            var query=new LyricsQuery("Despecha","Rosalia");
+            var prefixed=Choice("ROSALÍA - DESPECHÁ","ROSALÍA",159);
+            Assert(LyricsMetadata.Best(new[]{prefixed},query,159)==prefixed);
+            Assert(LyricsMetadata.Best(new[]{Choice(prefixed.Title,"Other",159),Choice("ROSALÍA - DESPECHÁ (Live)","ROSALÍA",159)},query,159)==null);
         });
         test("All languages and normalized LRCLIB fallback handle accents and credits",()=>Task.Run(async()=>
         {

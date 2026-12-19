@@ -50,7 +50,10 @@ internal static class LyricsMetadata
     {
         string title=Key(WithoutCredits(query.Title)),artist=Key(WithoutCredits(query.Artist));
         if(title.Length==0 || artist.Length==0)return null;
-        return choices.Where(c=>Key(WithoutCredits(CleanTitle(c.Title)))==title && Key(WithoutCredits(CleanArtist(c.Artist)))==artist)
+        // The provider can repeat the artist in its own title, even on a clean query.
+        // Match the independent artist field first so a misleading prefix cannot override it.
+        return choices.Where(c=>Key(WithoutCredits(CleanArtist(c.Artist)))==artist &&
+                Queries(c.Title,c.Artist).Any(q=>Key(WithoutCredits(q.Title))==title && Key(WithoutCredits(q.Artist))==artist))
             .Where(c=>c.Duration<=0 || duration<=0 || Math.Abs(c.Duration-duration)<=Math.Clamp(duration*.04,5,12))
             .Where(c=>LyricTiming.Parse(c.Lrc).Length>0)
             .OrderBy(c=>c.Duration>0 && duration>0?Math.Abs(c.Duration-duration):double.MaxValue)
