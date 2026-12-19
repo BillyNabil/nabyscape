@@ -98,6 +98,24 @@ internal static class MediaPlaybackTests
             Assert(AudioCaptureDiagnostics.SupportedFormat(32,2,true) && AudioCaptureDiagnostics.SupportedFormat(16,2,false) && AudioCaptureDiagnostics.SupportedFormat(24,6,false) && AudioCaptureDiagnostics.SupportedFormat(32,8,false));
             Assert(!AudioCaptureDiagnostics.SupportedFormat(64,2,true) && !AudioCaptureDiagnostics.SupportedFormat(16,2,true) && !AudioCaptureDiagnostics.SupportedFormat(8,2,false) && !AudioCaptureDiagnostics.SupportedFormat(16,0,false));
         });
+        test("Muted outputs and zero master volume silence session and fallback visualizations",()=>
+        {
+            Assert(AudioService.OutputSilent(true,.8f) && AudioService.OutputSilent(false,0) &&
+                AudioService.OutputSilent(false,float.NaN) && !AudioService.OutputSilent(false,.01f));
+        });
+        test("Opaque browser sessions require a registered identity and the exact audio executable",()=>
+        {
+            const string id="0123456789ABCDEF",target=@"C:\Apps\Browser\browser.exe";
+            Assert(MediaAppIdentity.CanResolve(id) && MediaAppIdentity.CanResolve(Guid.NewGuid().ToString("B")));
+            Assert(!MediaAppIdentity.CanResolve(@"..\0123456789AB") && !MediaAppIdentity.CanResolve(@"\\example.invalid\share") &&
+                !MediaAppIdentity.CanResolve("file:0123456789AB") && !MediaAppIdentity.CanResolve(new string('A',100)) && !MediaAppIdentity.CanResolve("other.exe"));
+            Assert(MediaAppIdentity.VerifiedTarget(id,id.ToLowerInvariant(),target)==target);
+            Assert(MediaAppIdentity.VerifiedTarget(id,"other",target)==null && MediaAppIdentity.VerifiedTarget(id,id,@"\\example.invalid\browser.exe")==null &&
+                MediaAppIdentity.VerifiedTarget(id,id,"file.exe")==null && MediaAppIdentity.VerifiedTarget(id,id,target+":file.exe")==null);
+            using var process=System.Diagnostics.Process.GetCurrentProcess();
+            Assert(MediaAppIdentity.Matches(Environment.ProcessPath,process));
+            Assert(!MediaAppIdentity.Matches(System.IO.Path.Combine(@"C:\Other",process.ProcessName+".exe"),process) && !MediaAppIdentity.Matches(null,process));
+        });
         test("Packaged players match their audio session by package family",()=>
         {
             Assert(AudioService.MediaPackageMatches("Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic","microsoft.zunemusic_8wekyb3d8bbwe"));

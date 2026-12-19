@@ -8,6 +8,7 @@ namespace NabyScape;
 public sealed partial class AudioService
 {
     private PeakCache<MediaEndpoint>? mediaPeaks;
+    private readonly MediaAppIdentity appIdentity=new();
     private string mediaPeakSource="";
     internal bool MediaMeterMuted { get; private set; }
     private int meterSessions,meterAudible;
@@ -20,9 +21,11 @@ public sealed partial class AudioService
         internal string Id=>id??=Device.ID;
         public void Dispose(){try{foreach(var session in Sessions)try{session.Dispose();}catch{}}finally{Device.Dispose();}}
     }
+    internal static bool OutputSilent(bool muted,float volume)=>muted || !float.IsFinite(volume) || volume<=0;
     private float ReadMediaEndpoint(MediaEndpoint endpoint)
     {
-        float peak=0;bool outputMuted=endpoint.Device.AudioEndpointVolume.Mute;
+        var output=endpoint.Device.AudioEndpointVolume;
+        float peak=0;bool outputMuted=OutputSilent(output.Mute,output.MasterVolumeLevelScalar);
         foreach(var session in endpoint.Sessions)
         {
             meterSessions++;
@@ -68,7 +71,7 @@ public sealed partial class AudioService
         MediaMeterFallback=false;
         if(DiagnosticPeak!=null){meterSessions=meterAudible=1;MediaMeterMuted=false;return CurrentMediaPeak=DiagnosticPeak();}
         if(disposed || string.IsNullOrWhiteSpace(source)){MediaMeterMuted=false;meterSessions=meterAudible=0;return CurrentMediaPeak=0;}
-        if(mediaPeaks==null || mediaPeakSource!=source)
+        if(mediaPeaks==null || mediaPeakSource!=source || appIdentity.ReadyFor(source))
         {
             mediaPeaks?.Dispose();mediaPeakSource=source;
             mediaPeaks=new PeakCache<MediaEndpoint>(()=>DiscoverMediaSessions(source),ReadMediaEndpoint,endpoint=>endpoint.Dispose(),ex=>AudioError(ex));
@@ -76,15 +79,16 @@ public sealed partial class AudioService
         meterSessions=meterAudible=0;
         float peak=mediaPeaks.Read(DateTimeOffset.UtcNow);
         MediaMeterMuted=meterSessions>0 && meterAudible==0;
-        // Some players cannot be matched to an audio session (hashed browser identities, packaged
-        // or legacy players). Follow the default output rather than leaving a dead waveform.
+        // Unregistered or inaccessible players may still lack a session match.
+        // Fall back to the default output and honor its mute and zero-volume states.
         MediaMeterFallback=meterSessions==0 && DefaultOutputId.Length>0;
-        if(MediaMeterFallback){peak=DefaultOutputPeak();mediaOutputs.Add(DefaultOutputId);}
+        if(MediaMeterFallback){peak=DefaultOutputPeak();if(!MediaMeterMuted)mediaOutputs.Add(DefaultOutputId);}
         return CurrentMediaPeak=peak;
     }
     private IEnumerable<MediaEndpoint> DiscoverMediaSessions(string source)
     {
         var found=new List<MediaEndpoint>();
+        string? target=appIdentity.Target(source);
         try
         {
             foreach(var device in EndpointEnumerator.EnumerateAudioEndPoints(DataFlow.Render,DeviceState.Active))
@@ -99,7 +103,8 @@ public sealed partial class AudioService
                         try
                         {
                             int processId=(int)session.GetProcessID;using var process=Process.GetProcessById(processId);
-                            keep=MediaProcessMatches(source,process.ProcessName) || source.Contains('!') && MediaPackageMatches(source,PackageIdentity.FamilyName(processId));
+                            keep=MediaProcessMatches(source,process.ProcessName) || MediaAppIdentity.Matches(target,process) ||
+                                source.Contains('!') && MediaPackageMatches(source,PackageIdentity.FamilyName(processId));
                             if(keep)matches.Add(session);
                         }
                         catch { /* Expired/system sessions have no readable process. */ }

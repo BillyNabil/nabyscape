@@ -62,7 +62,15 @@ public sealed partial class AudioService
     }
     private float DefaultOutputPeak()
     {
-        try{var device=meterDevice;if(device==null || device.AudioEndpointVolume.Mute)return 0;float value=device.AudioMeterInformation.MasterPeakValue;return float.IsFinite(value)?Math.Clamp(value,0,1):0;}
+        try
+        {
+            var device=meterDevice;if(device==null)return 0;
+            var output=device.AudioEndpointVolume;
+            MediaMeterMuted=OutputSilent(output.Mute,output.MasterVolumeLevelScalar);
+            if(MediaMeterMuted)return 0;
+            float value=device.AudioMeterInformation.MasterPeakValue;
+            return float.IsFinite(value)?Math.Clamp(value,0,1):0;
+        }
         catch(Exception ex){AudioError(ex);return 0;}
     }
     private void ReportSpectrumFailure(string reason,Exception? error)
