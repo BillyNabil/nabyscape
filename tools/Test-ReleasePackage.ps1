@@ -25,6 +25,9 @@ function Read-PeMachine([IO.Stream]$Stream) {
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $manifest=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.NabyScape.installer.yaml') -Raw
+$locale=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.NabyScape.locale.en-US.yaml') -Raw
+if ($locale -notmatch '(?m)^PrivacyUrl: https://github[.]com/BillyNabil/nabyscape/blob/main/docs/guide[.]md#compatibility-and-privacy\r?$') { throw 'WinGet must include the product privacy information.' }
+if ($manifest -notmatch '(?m)^  Silent: --install --silent\r?$' -or $manifest -notmatch '(?m)^  SilentWithProgress: --install --silent\r?$') { throw 'WinGet must explicitly select installer mode.' }
 foreach($architecture in @('x64','arm64')) {
     $rid="win-$architecture"
     $machine=if($architecture -eq 'arm64'){0xAA64}else{0x8664}
