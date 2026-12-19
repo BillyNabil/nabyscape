@@ -87,6 +87,19 @@ internal static class AssistantVoiceTests
     internal static void Run(Action<string, Action> test)
     {
         void RunAsync(string name, Func<Task> action) => test(name, () => action().GetAwaiter().GetResult());
+        test("Recognition fields omit auto on external servers and normalize regional codes",()=>
+        {
+            foreach(var protocol in new[]{"WhisperCpp","OpenAI-compatible"})
+            {
+                using var automatic=new System.Net.Http.MultipartFormDataContent();
+                var options=new AssistantLocalVoiceOptions{AsrProtocol=protocol};
+                LocalAssistantVoice.AddRecognitionFields(automatic,options);
+                Assert(automatic.Count()==(protocol=="WhisperCpp"?0:1));
+                using var regional=new System.Net.Http.MultipartFormDataContent();
+                options.AsrLanguage="es-ES";LocalAssistantVoice.AddRecognitionFields(regional,options);
+                Assert(regional.Last().ReadAsStringAsync().GetAwaiter().GetResult()=="es");
+            }
+        });
         test("Voice endpoints reject remote WS credentials private IP and API key queries", () =>
         {
             foreach (string endpoint in new[] { "http://provider.example", "ws://provider.example/", "wss://u:p@provider.example/", "wss://192.168.1.2/", "wss://provider.example/?key=secret", "wss://provider.example/#secret", "wss://provider.example/?model=other", "wss://provider.example/?model=configured-model&key=secret" })

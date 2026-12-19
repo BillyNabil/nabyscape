@@ -32,7 +32,8 @@ internal static class MediaFooterDiagnostics
         var art=new DrawingVisual();using(var dc=art.RenderOpen()){dc.DrawRectangle(UI.Brush("#D6C65D"),null,new Rect(0,0,120,120));dc.DrawEllipse(UI.Brush("#B3A241"),null,new Point(50,55),34,34);dc.DrawEllipse(null,new Pen(UI.Brush("#756C34"),2),new Point(50,55),18,18);}var artwork=new RenderTargetBitmap(120,120,96,96,PixelFormats.Pbgra32);artwork.Render(art);artwork.Freeze();typeof(MediaService).GetProperty("Artwork")!.SetValue(app.Media,artwork);
         island.Reveal(false);island.SelectPage("media",false);app.PublishUpdate(RuntimeChange.Media);await Task.Delay(180);
         var controls=Field<MediaControls>("mediaControls");double closedHeight=island.PaintedHeight;
-        check("Default media has two compact footer actions",controls.SourceButton.IsVisible && controls.VolumeButton.IsVisible);
+        check("Media footer exposes source, volume and a direct mixer shortcut",controls.SourceButton.IsVisible && controls.VolumeButton.IsVisible &&
+            Diagnostics.Descendants(controls).OfType<Button>().Any(b=>b.IsVisible && AutomationProperties.GetName(b)=="Open audio mixer"));
         check("Default hides the full-width selector and slider",!Diagnostics.Descendants(island).OfType<Slider>().Any(slider=>slider.IsVisible && AutomationProperties.GetName(slider)=="Windows volume") && !Field<ComboBox>("sessions").IsVisible);
         Click(controls.VolumeButton);await Task.Delay(70);island.UpdateLayout();
         check("Volume mounts the original Windows slider",Field<Slider>("volume").IsVisible && Diagnostics.Descendants(controls.Popover).Contains(Field<Slider>("volume")));

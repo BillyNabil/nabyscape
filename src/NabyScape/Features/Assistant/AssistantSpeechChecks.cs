@@ -66,7 +66,7 @@ internal sealed partial class LocalAssistantVoice
         if(options.Managed && AssistantOwnSpeech.Asr(options).Native)text=await managed!.Recognize(wav.ToArray(),token);
         else
         {
-            using var form=new MultipartFormDataContent();var audio=new ByteArrayContent(wav.ToArray());audio.Headers.ContentType=new MediaTypeHeaderValue("audio/wav");form.Add(audio,"file","sample.wav");form.Add(new StringContent("json"),"response_format");bool cpp=options.AsrProtocol=="WhisperCpp";form.Add(new StringContent(cpp?"auto":options.AsrModel),cpp?"language":"model");
+            using var form=new MultipartFormDataContent();var audio=new ByteArrayContent(wav.ToArray());audio.Headers.ContentType=new MediaTypeHeaderValue("audio/wav");form.Add(audio,"file","sample.wav");form.Add(new StringContent("json"),"response_format");bool cpp=options.AsrProtocol=="WhisperCpp";AddRecognitionFields(form,options);
             using var response=await client.PostAsync(new Uri(Endpoint(options.AsrUrl),cpp?"inference":"audio/transcriptions"),form,token);if(!response.IsSuccessStatusCode)throw new IOException("Listening check: "+await AssistantTransport.Failure(response,null,token));
             using var json=JsonDocument.Parse(await AssistantTransport.ReadBounded(response,65536,token));text=json.RootElement.TryGetProperty("text",out var value)?value.GetString()??"":"";
         }

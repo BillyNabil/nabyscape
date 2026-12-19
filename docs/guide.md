@@ -1,18 +1,29 @@
 # NabyScape user and developer guide
 
-[Website](https://nabyscape.sigma-bw-0740.chatgpt.site/) · [Searchable user guide](https://nabyscape.sigma-bw-0740.chatgpt.site/docs/) · [Interactive island preview](https://nabyscape.sigma-bw-0740.chatgpt.site/#experience)
+[Website](https://nabyscape.vercel.app/) · [Searchable user guide](https://nabyscape.vercel.app/docs/) · [Interactive island preview](https://nabyscape.vercel.app/#experience)
 
-**Current release: v2.10.1.** [Download and release notes](releases/v2.10.1.md). The new demo shows actual v2.10 controls with sample content.
+[**Download 2.27.0 for Windows**](https://nabyscape.vercel.app/#download) · [Release notes](releases/v2.27.0.md). The video shows the v2.10 app with sample content.
 
 New installations use the **Daily Notch** layout: 400 × 41 closed island, 526 px panel, 447 × 207 hover, 400 ms motion and dot navigation. The selected daily preferences use a solid black surface, Spectrum waveform, Smoother motion performance, a 2 px tucked edge, and music-only cover-blend ambience at 20%. Idle and None still suppress ambience. [Full recommended preferences](presets/default-preferences.json) · [Portable layout preset](presets/default-layout.json). Existing settings are never replaced on upgrade; explicit preference reset uses this default while preserving personal content, startup and clipboard consent.
 
-## First-time setup (local 2.21 candidate)
+## Changes on main after 2.27.0
+
+These desktop changes are available when you [build from source](#build-from-source). They are separate from the 2.27.0 downloads.
+
+- **Show & hide → Automatic tucking** has a switch to hide the dock completely during fullscreen games and videos on its display. This disables edge hover until fullscreen ends. Normal tucking is still available.
+- **Clipboard** can clear unpinned items each time NabyScape starts or after 1 hour, 24 hours, 7 days or 30 days. Both options start off. Age is measured from the latest copy. Existing items are included. The app checks at startup and about once per minute while running. Pinned entries survive automatic cleanup. Turning off clipboard history clears everything in the app history, including pins.
+- **Music & sound → Lyrics** includes **Search all languages automatically**. Turn this on for Indonesian, Spanish or other languages. The default language filter still protects users who prefer the original three languages. Automatic matching can retry LRCLIB with normalized credits and accented titles. A matching translation can still be chosen when a catalogue returns several editions.
+- Use the mixer button beside the expanded player volume control. The Apps list starts on the current Windows multimedia output. Select **show all** to see sessions on other devices. Playback controls refresh cover art even when the player sends a new image after the track title.
+- Continue rolling the wheel to move through open or preview widgets. A brief cooldown spaces out changes. Text editors and scrollable lists keep their own vertical scrolling.
+- **Naby AI → Voice → External server** accepts an optional listening language. Use auto to leave language detection to the server, or enter a code such as `id` or `es-ES`. External server URLs remain local.
+
+## First-time setup
 
 New profiles get a short guide to dock position and everyday widgets. AI setup is optional. **Recommended** is selected initially and keeps the complete daily setup; choosing Music, Productivity or AI intentionally changes the widget selection. **Skip setup** also keeps the current defaults; **Settings > General > Open setup guide** reopens the guide. Upgrades keep existing preferences.
 
 In the compact media panel, open **Media source** and choose **None** to show idle, focus or timer activity without the current music session. Playback continues in the other app. Choose **Auto** to follow the Windows media source again, or select an app directly. This choice lasts until NabyScape exits.
 
-New profiles check for updates and download verified updates automatically. Installation waits for **Install and restart**. Existing update preferences are preserved; both switches are available in **Settings > General > Updates**.
+New profiles check for updates automatically. Automatic downloads start off. Installation waits for **Install and restart**. Existing update preferences are preserved; both switches are available in **Settings > General > Updates**.
 
 ## Find your setup
 
@@ -27,12 +38,12 @@ In **Widgets & tools**, drag a grip to reorder. Alt+Up / Alt+Down works from the
 ## Get NabyScape
 
 1. Open the [latest release](https://github.com/BillyNabil/nabyscape/releases/latest). No GitHub account is needed to download.
-2. Download **NabyScape-win-x64-Setup.exe** and run it to install for your Windows user.
-3. Prefer portable use? Download the **NabyScape-win-x64-Portable.zip**, extract it, and run **NabyScape.exe**.
+2. Choose **x64** for Intel or AMD, or **ARM64** for Windows on ARM. Download the matching Setup executable and run it for your Windows user.
+3. Prefer portable use? Download the matching **Portable.zip**, extract it, and run **NabyScape.exe**.
 
 Each release includes **SHA256SUMS** for verifying the downloads. For development builds, use the [Windows build workflow](https://github.com/BillyNabil/nabyscape/actions/workflows/windows.yml); downloading its artifacts requires a GitHub account.
 
-**The published x64 build requires Windows 11 x64.** Local 2.20 candidates also offer native Windows ARM64 packages, with architecture-aware installers and update selection. ARM64 packages are not published yet; bundled native speech packs remain x64-only. The self-contained build includes the .NET runtime; you do not need an SDK to run it. The current installer is unsigned. Portable use still stores preferences in your Windows user profile.
+Packages support Windows 10 build 19041 or later and Windows 11 on x64 or ARM64. Managed native speech packs require an x64 process with AVX2 and FMA. The self-contained build includes the .NET runtime; you do not need an SDK to run it. The current installer is unsigned. Portable use still stores preferences in your Windows user profile.
 
 Open Settings from the island or tray. Changes save automatically. Starting with Windows is selected in new setup by default and can be unchecked in the installer; closing Settings keeps the app running. Choose **Quit** from the tray to exit.
 
@@ -57,7 +68,7 @@ Focus and Break durations can be edited directly in the Focus panel. New values 
 
 To suppress automatic YouTube/browser playback previews, turn off **Settings → Controls → Automatic activity → Automatic browser media previews**. Manual island hover and playback controls remain available.
 
-## New in v2.5.0
+## Background on the v2.5.0 release
 
 The release includes the features below. [Release notes](releases/v2.5.0.md) describe the interaction fixes and verification limits. The [integration report](verification-2.5.0.md) preserves the original test record; the installer remains unsigned.
 
@@ -69,7 +80,7 @@ The release includes the features below. [Release notes](releases/v2.5.0.md) des
 
 The targeted native fixture checks API/client setup and captures the composed Settings HWND using Windows.Graphics.Capture. WPF-only scene renders cannot prove a native backdrop, and API success alone does not measure blur strength, GPU-present FPS or physical-DPI behavior.
 
-Hover pages are selected in **Settings → Content** independently of which main panels are visible. Tool-specific pages still require their tool switch. There is no four-slide limit. Clicking a preview opens its target without changing your saved panel order. Clipboard capture remains a separate opt-in preference.
+Hover pages are selected in **Settings → Content** independently of which main panels are visible. Tool-specific pages still require their tool switch. There is no four-slide limit. Clicking a preview opens its target without changing your saved panel order. Check the separate Clipboard history preference, which is on in the recommended setup.
 
 ## Shortcuts that stay out of the way
 
@@ -94,7 +105,7 @@ Controls follow the Windows media sessions exposed by each app. Choose the app i
 
 Choose **Music & sound → Closed media display** for Waveform, Live lyrics, Song title or None. Live lyrics shows one timed line with a short transition and switches to the waveform when lyrics are unavailable, before the first timed line, or during timestamped blank/instrumental sections. Lyrics return at the next vocal line. Instrumental breaks need markers in the LRC data; the app does not infer vocals from the audio. None leaves playback alone and shows idle or the running timer. The media icon separately supports artwork, waveform or None. Countdown, voice and notification feedback keep priority. Waveform animation follows your existing Live animation and Reduce Motion preferences.
 
-Waveforms show amplitude history, not a frequency spectrum. They do not record audio or use the microphone. Optional gentle motion during quiet or unavailable readings is decorative. Unsupported app identities may use this fallback. Muted sessions return to a quiet baseline.
+Choose Spectrum for frequency bands on the active output, or Amplitude history for session levels. Other sounds on the same output can influence Spectrum. Samples stay in memory and the visualizer does not use the microphone. Optional gentle motion during quiet or unavailable readings is decorative. Unsupported app identities may use this fallback. Muted sessions return to a quiet baseline.
 
 Each waveform bar follows a differently delayed level envelope with quick attack and smooth release, giving the original centered waveform more varied motion. Reduce Motion keeps it still.
 
@@ -120,9 +131,9 @@ Mixer rows control individual Windows audio sessions; multiple sessions for one 
 <details>
 <summary><strong>Local data, clipboard privacy, and upgrading</strong></summary>
 
-No account or cloud service is required. Preferences, timers, notes, tasks, shortcuts, and calendar events stay on this device. Clipboard history is opt-in; disabling it clears stored clipboard history and images. File shelf entries refer to the originals.
+No account or cloud service is required. Preferences, timers, notes, tasks, shortcuts, and calendar events stay on this device. Clipboard history is enabled in the recommended setup. Disabling it clears stored clipboard history and images. File shelf entries refer to the originals.
 
-The v2.6.3 development [AI companion](assistant.md) lives in the top island. Hover its character for a greeting and **Chat here / Talk**, or click it to chat inside the island. AI connections start off; simply hovering never starts a microphone or provider request. If enabled, your chosen messages and explicitly enabled audio/screen context go to your configured provider; approved note-reading can send note contents. Provider keys live in Windows Credential Manager, chat history stays in memory, and screen/control permissions last only for the session. **Back to island** keeps a live conversation running; **Stop**, **Esc**, manual hide or Alt+F4 ends it. The public v2.5.1 download does not yet include this candidate feature.
+The optional [AI companion](assistant.md) lives in the top island. Hover its character for a greeting and **Chat here / Talk**, or click it to chat inside the island. AI connections start off; simply hovering never starts a microphone or provider request. If enabled, your chosen messages and explicitly enabled audio/screen context go to your configured provider; approved note-reading can send note contents. Provider keys live in Windows Credential Manager, chat history stays in memory, and screen/control permissions last only for the session. **Back to island** keeps a live conversation running; **Stop**, **Esc**, manual hide or Alt+F4 ends it.
 
 **v2.5.0** stores local content and preferences in `%LOCALAPPDATA%\NabyScape`, migrating legacy LumaIsland data as described below. As of v2.22, new installations use a NabyScape folder and setup can choose another dedicated folder. Silent upgrades retain their registered installation location:
 
@@ -140,9 +151,9 @@ The executable, Start Menu shortcut, app display name, and enabled startup entry
 
 **v2.5.0 — Application → Reset preferences** offers a category chooser, Reset this category, Reset all preferences and Restore last preference backup. A confirmation describes the affected values. Reset writes a preference backup before changing settings; backup failures abort the reset. Reset and restore preserve startup, clipboard capture/history, shortcuts, Notes, Tasks, shelf, calendar and activity targets. Restore applies preference categories only, so it cannot re-enable clipboard capture or startup from an old backup.
 
-**v2.5.0 — Controls → Automatic tucking** offers Always tucked and an edge height from 3 to 12 DIP (default 6 DIP). Fullscreen and maximized rules keep their previous defaults. The configurable `Ctrl+Alt+T` shortcut, tray action and command action toggle a manual tuck latch; the second toggle releases it to automatic rules. Hover reveals a preview without taking focus. Manual Hide stays fully hidden, including when the tuck shortcut is used. Settings reports conflicts between the panel, visibility and tuck shortcuts and failures to register a shortcut already used by another app.
+**Show & hide → Automatic tucking** offers Always tucked and an edge height from 0 to 12 DIP (2 DIP in the recommended setup). Fullscreen and maximized rules keep their previous defaults. The configurable `Ctrl+Alt+T` shortcut, tray action and command action toggle a manual tuck latch; the second toggle releases it to automatic rules. Hover reveals a preview without taking focus. Manual Hide stays fully hidden, including when the tuck shortcut is used. Settings reports conflicts between the panel, visibility and tuck shortcuts and failures to register a shortcut already used by another app.
 
-Uninstall through **Windows Settings → Apps → Installed apps → NabyScape**. Personal content is retained. The current installer is unsigned.
+Uninstall through **Windows Settings → Apps → Installed apps → NabyScape**. Full cleanup is selected by default. Uncheck it to keep your data for a reinstall. The current installer is unsigned.
 
 </details>
 
@@ -254,7 +265,7 @@ Open **Widgets & tools → Feature usage**. Use essentials selects music, clock,
 
 Connect to music apps disconnects Windows media session listeners and clears held track artwork when off. It reconnects on enable without stopping playback. Media discovery also stops when neither the media widget nor its hover page is enabled. Downloads has its own watcher switch. The brightness event watcher stops when brightness feedback is off. Shared audio meter resources are released after idle demand, and spectrum capture already expires without a visible consumer. Weather requests are shared between views; an update that has started finishes in the background (15-second limit) so the next glance is current. Weather refreshes on its own only while its widget, tool or hover page is enabled with a city: every 30 minutes while you use the PC, after 20 minutes while it is on screen, shortly after resume or reconnecting, and with 1–30 minute backoff after failures. The status shows the update time, or the outlook's age once it is older than 45 minutes. Visible animation settings and frame limits are unchanged.
 
-Lyrics matching depends on the song metadata and timed lyrics catalog. Live/remix editions, missing artist fields and missing playback timelines may prevent syncing. The app does not extract the private lyrics displayed inside Apple Music or YouTube Music. Use a local timed LRC file for a matching track if needed. Selecting Live lyrics or enabling panel lyrics permits track title, artist and duration to be sent to LRCLIB while a lyrics view is visible.
+Lyrics matching depends on the song metadata and timed lyrics catalog. Live/remix editions, missing artist fields and missing playback timelines may prevent syncing. The app does not extract the private lyrics displayed inside Apple Music or YouTube Music. Use a local timed LRC file for a matching track if needed. Selecting Live lyrics or enabling panel lyrics permits track title, artist and duration to be sent to the configured lyric sources while a lyrics view is visible.
 
 
 Closed-dock lyrics center short lines. Longer lines appear as width-measured phrases with crossfades, without changing dock dimensions; the next lyric timestamp always takes priority. Hovering keeps the standard music preview with artwork and playback controls. Reduce Motion keeps the text still. Lyrics lookup remains shared with the media panel and stops when no lyrics view needs it.
@@ -301,7 +312,7 @@ The bundled Japanese dictionary is loaded only in a short-lived converter proces
 
 **Automatic** is the default lyrics source. It works from the current player’s title, artist and duration, so a YouTube Music or Apple Music session can use the same public catalogues as Spotify. It removes presentation labels such as “Official Video” and “- Topic” from search queries, preserves version labels such as Live/Remix, and can extract an artist from an explicit “Artist - Song” title. It does not read browser history, cookies or account tokens.
 
-Automatic checks lyric content and accepts detected English, Japanese or Korean. Other detected languages, including Spanish translations, are skipped even when song metadata matches. Detection is offline and runs away from the UI thread; very short or ambiguous lyrics can still be difficult to identify. A rejected result does not stop the other source from completing. Manual provider choices and local imports remain explicit choices.
+By default Automatic checks lyric content and accepts detected English, Japanese or Korean. Other detected languages, including Spanish translations, are skipped even when song metadata matches. Detection is offline and runs away from the UI thread; very short or ambiguous lyrics can still be difficult to identify. A rejected result does not stop the other source from completing. Manual provider choices and local imports remain explicit choices.
 
 Automatic searches LRCLIB and BiniLyrics with at most two sources in flight. If neither returns a matching timed result, it tries BetterLyrics and LyricsPlus. The first matching result is used and the remaining requests are cancelled. Each source attempt has a 3.5-second budget within an 8-second overall budget. Catalogue results are checked against the normalized title, artist and available duration; direct metadata lookup services provide their own track matching. Results are kept in a bounded, memory-only cache across dock collapse/reopen. Missing metadata, catalogue coverage or a different video edit can still prevent a reliable match. Choose a manual source or Local LRC in those cases.
 

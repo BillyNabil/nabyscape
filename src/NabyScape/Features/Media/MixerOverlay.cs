@@ -15,7 +15,8 @@ public sealed partial class OverlayWindow
     private readonly StackPanel mixerRows=new();
     private readonly TextBlock mixerStatus=UI.Text("Open mixer to load audio devices.",11,UI.Muted);
     private DateTime mixerReadAt=DateTime.MinValue;
-    private bool classicMixerOpen;
+    private bool classicMixerOpen,allMixerOutputs;
+    private Button? mixerFilter;
     private MixerScope mixerScope=MixerScope.Apps;
     private Button mixerAppsTab=null!,mixerOutputsTab=null!;
     private readonly Dictionary<MixerTarget,(FrameworkElement View,Action<MixerItem> Refresh)> mixerItemRows=new();
@@ -48,7 +49,12 @@ public sealed partial class OverlayWindow
         mixerStatus.Margin=new(0,8,0,12);panel.Children.Add(mixerStatus);
         var scopes=new Grid{Margin=new(0,0,0,12)};scopes.ColumnDefinitions.Add(new());scopes.ColumnDefinitions.Add(new());
         mixerAppsTab=UI.Button("Apps",()=>ChooseMixerScope(MixerScope.Apps));mixerOutputsTab=UI.Button("Outputs",()=>ChooseMixerScope(MixerScope.Outputs));UI.Named(mixerAppsTab,"Show app volumes");UI.Named(mixerOutputsTab,"Show output volumes");
-        foreach(var button in new[]{mixerAppsTab,mixerOutputsTab}){button.MinHeight=28;button.FontSize=11;button.Padding=new(5);button.Margin=new(0,0,4,0);scopes.Children.Add(button);}Grid.SetColumn(mixerOutputsTab,1);panel.Children.Add(scopes);UpdateMixerTabs();panel.Children.Add(mixerRows);return panel;
+        foreach(var button in new[]{mixerAppsTab,mixerOutputsTab}){button.MinHeight=28;button.FontSize=11;button.Padding=new(5);button.Margin=new(0,0,4,0);scopes.Children.Add(button);}Grid.SetColumn(mixerOutputsTab,1);panel.Children.Add(scopes);mixerFilter=MixerButton("Current output",()=>
+        {
+            allMixerOutputs=!allMixerOutputs;mixerReadAt=DateTime.MinValue;UpdateMixer();
+        });
+        mixerFilter.HorizontalAlignment=HorizontalAlignment.Left;panel.Children.Add(mixerFilter);
+        UpdateMixerTabs();panel.Children.Add(mixerRows);return panel;
     }
 
     private Button MixerButton(string label,Action action)
@@ -92,7 +98,15 @@ public sealed partial class OverlayWindow
         var rows=new List<FrameworkElement>();
         if(!preserveResult)mixerStatus.Text=string.Join("; ",snapshot.Errors);
         mixerStatus.Visibility=string.IsNullOrWhiteSpace(mixerStatus.Text)?Visibility.Collapsed:Visibility.Visible;
-        var items=mixerScope==MixerScope.Apps?snapshot.Apps:snapshot.Outputs;
+        string? outputId=allMixerOutputs?null:app.Audio.DefaultOutputId;
+        if(mixerFilter!=null)
+        {
+            mixerFilter.Visibility=mixerScope==MixerScope.Apps?Visibility.Visible:Visibility.Collapsed;
+            mixerFilter.Content=Localization.Text(string.IsNullOrEmpty(outputId)?"All outputs · show current":"Current output · show all");
+            UI.Named(mixerFilter,mixerFilter.Content.ToString()!);
+            mixerFilter.IsEnabled=!string.IsNullOrEmpty(app.Audio.DefaultOutputId);
+        }
+        var items=mixerScope==MixerScope.Apps?AudioMixer.AppsForOutput(snapshot,outputId):snapshot.Outputs;
         foreach(var item in items)rows.Add(Row(item));
         if(items.Count==0)rows.Add(UI.Text(mixerScope==MixerScope.Apps?"No app audio sessions available.":"No active audio outputs.",12,UI.Muted));
         ReconcileMixerRows(mixerRows,rows);

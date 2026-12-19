@@ -231,6 +231,21 @@ public sealed class ProductivityService : IDisposable
         if(clip==null)return;
         Clips.Remove(clip);thumbnails.Clear(); DeleteImage(clip.ImagePath); Commit();
     }
+    // Expiry concerns only NabyScape's history. Pinned entries and the Windows clipboard are untouched.
+    internal void ExpireClips(int hours,DateTimeOffset now,bool restarting=false)
+    {
+        if(_disposed || Clips.Count==0 || (!restarting && hours<=0))return;
+        var cutoff=now.AddHours(-Math.Clamp(hours,0,720));
+        int removed=Clips.RemoveAll(clip=>
+        {
+            if(clip.Pinned || (!restarting && clip.Timestamp>cutoff))return false;
+            DeleteImage(clip.ImagePath);
+            return true;
+        });
+        if(removed==0)return;
+        thumbnails.Clear();
+        Commit();
+    }
     public void ClearClips()
     {
         if(_disposed)return;

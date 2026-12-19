@@ -268,11 +268,15 @@ public sealed partial class OverlayWindow : Window
         visibilityOverride=VisibilityPolicy.RetainOverride(visibilityOverride,foreground);
         // The taskbar, Start or NabyScape's own windows do not uncover a maximized app behind them.
         var ruleWindow=DiagnosticRun?foreground:VisibilityPolicy.RuleWindow(foreground,lastExternalForeground,Native.ForegroundIsTransientShellOrOwn());
-        bool hide=visibilityOverride==IntPtr.Zero && Native.ShouldHideOn(Native.ChooseScreen(app.Settings),ruleWindow,app.Settings.HideFullscreen,app.Settings.HideMaximized);
-        environmentHidden=hide;
+        var screen=Native.ChooseScreen(app.Settings);
+        quietFullscreen=app.Settings.FullscreenQuietMode && visibilityOverride==IntPtr.Zero &&
+            Native.ShouldHideOn(screen,ruleWindow,true,false);
+        environmentHidden=quietFullscreen || (visibilityOverride==IntPtr.Zero &&
+            Native.ShouldHideOn(screen,ruleWindow,app.Settings.HideFullscreen,app.Settings.HideMaximized));
         if(TuckRequested)
         {
-            bool engaged=fileDragActive || PointerInside() || PeekInteractionActive || IsMouseCaptureWithin || (expanded && IsKeyboardFocusWithin);
+            bool engaged=fileDragActive || IsMouseCaptureWithin || (expanded && IsKeyboardFocusWithin) ||
+                (!quietFullscreen && (PointerInside() || PeekInteractionActive));
             if(AutoTuckPolicy.ShouldTuck(TuckRequested,userHidden,expanded,peeking,engaged)){Collapse();ApplyEnvironmentTuck();}
         }
         else SetTucked(false);

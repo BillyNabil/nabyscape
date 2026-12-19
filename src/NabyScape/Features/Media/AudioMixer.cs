@@ -34,6 +34,9 @@ internal sealed class AudioMixer
     }
     [DllImport("kernel32.dll",SetLastError=true)]private static extern SafeProcessHandle OpenProcess(uint access,bool inherit,uint pid);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]private static extern bool QueryFullProcessImageName(SafeProcessHandle process,uint flags,StringBuilder name,ref int size);
+    internal static IReadOnlyList<MixerItem> AppsForOutput(MixerSnapshot snapshot,string? outputId)
+        =>string.IsNullOrEmpty(outputId)?snapshot.Apps:snapshot.Apps.Where(item=>
+            string.Equals(item.Target.OutputId,outputId,StringComparison.OrdinalIgnoreCase)).ToArray();
     internal static bool IsControllableSession(int state)=>state is 0 or 1;
     public static double BoundedVolume(double value)=>double.IsFinite(value)?Math.Clamp(value,0,1):throw new ArgumentException("Volume must be finite.");
 

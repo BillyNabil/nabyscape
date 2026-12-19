@@ -15,6 +15,9 @@ internal static class AudioMixerTests
         var first=new MixerItem(new(MixerScope.Apps,"speakers","instance-a"),"App A","Speakers",.01,false);
         var second=new MixerItem(new(MixerScope.Apps,"headphones","instance-b"),"App B","Headphones",.6,true);
         var snapshot=new MixerSnapshot(new[]{output},new[]{first,second},Array.Empty<string>());
+        check("Filter by output ID and retain all sessions when there is no default",
+            AudioMixer.AppsForOutput(snapshot,"HEADPHONES").Single()==second &&
+            AudioMixer.AppsForOutput(snapshot,"missing").Count==0 && AudioMixer.AppsForOutput(snapshot,null).Count==2);
         var writes=new List<(MixerTarget Target,double Value)>();
         string? Write(MixerTarget target,double value){writes.Add((target,value));return null;}
         var apps=AudioMixer.Adjust(snapshot,MixerScope.Apps,-.05,Write);

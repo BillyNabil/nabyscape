@@ -16,7 +16,7 @@ public sealed partial class OverlayWindow
     private WinEventProc? environmentCallback;
     private IntPtr foregroundHook,minimizeHook,locationHook;
     private bool revealOverride;
-    private bool EnvironmentRulesActive=>app.Settings.HideMaximized || app.Settings.HideFullscreen;
+    private bool EnvironmentRulesActive=>app.Settings.HideMaximized || app.Settings.HideFullscreen || app.Settings.FullscreenQuietMode;
     private void InitializeEnvironmentWatch()
     {
         environmentDebounce.Tick+=(_,_)=>{environmentDebounce.Stop();if(IsLoaded && !displayRecoveryDisposed)CheckEnvironment();};

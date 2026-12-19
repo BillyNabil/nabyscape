@@ -25,6 +25,7 @@
   "WaveformSensitivity": 3,
   "MediaIntegrationEnabled": true,
   "LyricsEnabled": true,
+  "LyricsAllLanguages": false,
   "LyricsAnimation": "Slide",
   "LyricsTextMode": "Original",
   "LyricsOffset": 0,
@@ -154,6 +155,8 @@
     }
   ],
   "ClipboardHistory": true,
+  "ClearClipsOnRestart": false,
+  "ClipRetentionHours": 0,
   "Tools": [
     {
       "Id": "files",
@@ -212,6 +215,7 @@
   "AnimationMs": 400,
   "ReduceMotion": false,
   "HideFullscreen": true,
+  "FullscreenQuietMode": false,
   "HideMaximized": true,
   "AlwaysTucked": false,
   "TuckEdge": 2,

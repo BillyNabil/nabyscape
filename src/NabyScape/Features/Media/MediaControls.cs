@@ -33,13 +33,19 @@ internal sealed class MediaControls : Grid
     internal Button SourceButton=>source;
     internal Button VolumeButton=>level;
 
-    internal MediaControls(StackPanel content,bool media,bool volume,Func<IReadOnlyList<MediaSourceChoice>> sources,Func<string?> selected,Func<FrameworkElement> volumeContent)
+    internal MediaControls(StackPanel content,bool media,bool volume,Func<IReadOnlyList<MediaSourceChoice>> sources,Func<string?> selected,Func<FrameworkElement> volumeContent,Action? openMixer=null)
     {
         this.sources=sources;this.selected=selected;this.volumeContent=volumeContent;
         footer.ColumnDefinitions.Add(new());footer.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
         source=FooterButton("Choose media source",()=>Toggle("source"));
         var chevron=Icons.Create("chevron",8,UI.Muted);chevron.Margin=new(7,0,0,0);source.Content=UI.Row(sourceIcon,sourceName,chevron);source.HorizontalAlignment=HorizontalAlignment.Left;source.Visibility=media?Visibility.Visible:Visibility.Collapsed;source.ToolTip="Choose media source · Enter or Space to open";footer.Children.Add(source);
         level=FooterButton("Volume controls",()=>Toggle("volume"));level.Content=UI.Row(levelIcon,levelText);level.HorizontalAlignment=HorizontalAlignment.Right;level.Visibility=volume?Visibility.Visible:Visibility.Collapsed;level.ToolTip="Volume, mute, mixer and audio devices · Enter or Space to open";Grid.SetColumn(level,1);footer.Children.Add(level);
+        if(volume && media && openMixer!=null)
+        {
+            footer.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+            var mixer=FooterButton("Open audio mixer",()=>{Close(false);openMixer();});
+            mixer.Content=Icons.Create("mixer",16);mixer.ToolTip="Audio mixer";Grid.SetColumn(mixer,2);footer.Children.Add(mixer);
+        }
         if(!media){content.MinHeight=144;var heading=UI.Heading("Volume",18);content.Children.Add(heading);}
         content.Children.Add(footer);RowDefinitions.Add(new(){Height=GridLength.Auto});RowDefinitions.Add(new(){Height=GridLength.Auto});Children.Add(content);Grid.SetRow(popover,1);Children.Add(popover);
         KeyboardNavigation.SetTabNavigation(popover,KeyboardNavigationMode.Cycle);
@@ -61,7 +67,7 @@ internal sealed class MediaControls : Grid
         var choices=sources();string? id=selected();var current=choices.FirstOrDefault(item=>item.Id==id);
         string signature=string.Join("\n",choices.Select(item=>item.Id+"\t"+item.Name))+"\nselected:"+id;
         if(IsOpen && kind=="source" && signature!=sourceSignature)Close(popover.IsKeyboardFocusWithin);
-        sourceSignature=signature;sourceName.Text=current?.Name??"Media";sourceName.MaxWidth=Math.Max(48,ActualWidth-145);sourceName.TextTrimming=TextTrimming.CharacterEllipsis;
+        sourceSignature=signature;sourceName.Text=current?.Name??"Media";sourceName.MaxWidth=Math.Max(48,ActualWidth-175);sourceName.TextTrimming=TextTrimming.CharacterEllipsis;
         source.ToolTip=id==MediaSourceSelection.NoneId?"None · media stays hidden until you choose Auto or an app":id==MediaSourceSelection.AutoId?"Auto · follows the current Windows media app":current!=null?"Media source · "+current.Name:"Play media in an app to select its session";
         string key=current?.Id??"";if(key!=iconKey || sourceIcon.Children.Count==0){iconKey=key;sourceIcon.Children.Clear();sourceIcon.Children.Add(SourceGlyph(key));}
     }
@@ -103,7 +109,7 @@ internal sealed class MediaControls : Grid
     }
     private void Place()
     {
-        sourceName.MaxWidth=Math.Max(48,ActualWidth-145);if(!IsOpen || ActualWidth<=0)return;
+        sourceName.MaxWidth=Math.Max(48,ActualWidth-175);if(!IsOpen || ActualWidth<=0)return;
         popover.Width=Math.Min(kind=="volume"?240:224,ActualWidth);popover.MaxHeight=kind=="volume"?100:146;
         popover.HorizontalAlignment=kind=="volume"?HorizontalAlignment.Right:HorizontalAlignment.Left;
     }

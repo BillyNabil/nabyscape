@@ -9,7 +9,7 @@ internal static class AutoTuckPolicy
     internal const double EdgeHeight=6;
     internal static double Offset(double compactHeight,double edge=EdgeHeight)=>-Math.Max(0,compactHeight-Math.Clamp(edge,0,12));
     internal static bool ShouldTuck(bool requested,bool manuallyHidden,bool expanded,bool peeking,bool engaged)=>requested && !manuallyHidden && !engaged;
-    internal static bool CanHover(bool manuallyHidden,bool requested,bool tucked)=>!manuallyHidden && requested && tucked;
+    internal static bool CanHover(bool manuallyHidden,bool requested,bool tucked,bool quiet=false)=>!quiet && !manuallyHidden && requested && tucked;
 }
 
 public sealed partial class OverlayWindow
@@ -18,7 +18,7 @@ public sealed partial class OverlayWindow
     private readonly SurfaceMotion tuckMotion=new();
     private double tuckDestination,tuckDestinationX;
     internal bool TuckMoving=>tuckMotion.Active;
-    private bool tucked,tuckPreview,manualTuck;
+    private bool tucked,tuckPreview,manualTuck,quietFullscreen;
     private bool TuckRequested=>manualTuck || app.Settings.AlwaysTucked || environmentHidden;
     internal bool ManualTuck=>manualTuck;
     internal void FlushPreferenceEditors()
@@ -41,7 +41,7 @@ public sealed partial class OverlayWindow
         }
     }
     internal Rect VisibleBounds=>VisibleContour.Bounds;
-    internal bool VisiblePoint(Point point)=>point.X>=0 && point.Y>=0 && point.X<ActualWidth && point.Y<ActualHeight && dockBoundary.FillContains(point) && surface.Contour.FillContains(new Point(point.X-tuckSlide.X,point.Y-tuckSlide.Y));
+    internal bool VisiblePoint(Point point)=>!(quietFullscreen && tucked) && point.X>=0 && point.Y>=0 && point.X<ActualWidth && point.Y<ActualHeight && dockBoundary.FillContains(point) && surface.Contour.FillContains(new Point(point.X-tuckSlide.X,point.Y-tuckSlide.Y));
     private void ApplyEnvironmentTuck(){if(TuckRequested && !userHidden && !expanded && !peeking)SetTucked(true);else if(!TuckRequested)SetTucked(false);}
     private void SetTucked(bool value)
     {
@@ -49,8 +49,9 @@ public sealed partial class OverlayWindow
         double destination=0,destinationX=0;
         if(value)
         {
-            if(app.Settings.DockEdge is "Left" or "Right")destinationX=(app.Settings.Width-app.Settings.TuckEdge)*(app.Settings.DockEdge=="Left"?-1:1);
-            else destination=AutoTuckPolicy.Offset(app.Settings.Height,app.Settings.TuckEdge)*(app.Settings.DockEdge=="Bottom"?-1:1);
+            double edge=quietFullscreen?0:app.Settings.TuckEdge;
+            if(app.Settings.DockEdge is "Left" or "Right")destinationX=(app.Settings.Width-edge)*(app.Settings.DockEdge=="Left"?-1:1);
+            else destination=AutoTuckPolicy.Offset(app.Settings.Height,edge)*(app.Settings.DockEdge=="Bottom"?-1:1);
         }
         // Manual hide must cancel an in-flight reveal even when its destination is already zero.
         if(userHidden){tuckDestination=destination;tuckDestinationX=destinationX;tuckMotion.Dispose();tuckSlide.X=destinationX;tuckSlide.Y=destination;return;}
@@ -73,7 +74,7 @@ public sealed partial class OverlayWindow
     }
     internal void RevealTuckedPreview()
     {
-        if(!AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked))return;
+        if(!AutoTuckPolicy.CanHover(userHidden,TuckRequested,tucked,quietFullscreen))return;
         SetTucked(false);Position();tuckPreview=true;
         try{if(!fileDragActive && app.Assistant.VoiceConnected && app.Assistant.Options.IslandCharacter)PreviewAssistant();else PreviewActivity();}finally{tuckPreview=false;}
     }
@@ -95,6 +96,7 @@ internal static class AutoTuckTests
         var work=new System.Drawing.Rectangle(0,0,1920,1032);
         test("A window filling the work area counts as maximized",Native.CoversArea(new Native.Rect{Left=0,Top=0,Right=1920,Bottom=1032},work,2) && Native.CoversArea(new Native.Rect{Left=1,Top=-1,Right=1919,Bottom=1033},work,2));
         test("Snapped halves and floating windows are not maximized",!Native.CoversArea(new Native.Rect{Left=0,Top=0,Right=960,Bottom=1032},work,2) && !Native.CoversArea(new Native.Rect{Left=40,Top=40,Right=1880,Bottom=1000},work,2));
+        test("Fullscreen quiet mode leaves no hover target",!AutoTuckPolicy.CanHover(false,true,true,true) && AutoTuckPolicy.Offset(44,0)==-44);
         test("Only a tucked automatic edge can reveal a hover",AutoTuckPolicy.CanHover(false,true,true) && !AutoTuckPolicy.CanHover(false,true,false));
         foreach(bool notch in new[]{false,true})
         {

@@ -51,6 +51,19 @@ internal static class PersistenceTests
             PreferenceReset.Reset(store,settings,null);Assert(settings.Width==400 && settings.Accent=="#FFFFFF" && settings.AutoStart && settings.ClipboardHistory && settings.Shortcuts[0].Target=="external" && before==File.ReadAllText(Path.Combine(root,"productivity.json")));
             settings.ClipboardHistory=false;settings.AutoStart=false;PreferenceReset.Restore(store,settings);Assert(settings.Width==333 && !settings.ClipboardHistory && !settings.AutoStart);
         });
+        Fixture("Restore previous profiles without opting in to history deletion or fullscreen blocking",root=>
+        {
+            var store=new Store(root);
+            var old=System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(new Settings{Width=325}))!.AsObject();
+            foreach(string name in new[]{"LyricsAllLanguages","FullscreenQuietMode","ClipRetentionHours","ClearClipsOnRestart"})old.Remove(name);
+            File.WriteAllText(Path.Combine(root,"preference-backup.json"),old.ToJsonString());
+            var settings=new Settings();PreferenceReset.Restore(store,settings);
+            Assert(settings.Width==325 && !settings.FullscreenQuietMode && !settings.LyricsAllLanguages &&
+                settings.ClipRetentionHours==0 && !settings.ClearClipsOnRestart);
+            settings.FullscreenQuietMode=true;settings.ClearClipsOnRestart=true;
+            var imported=new Settings();CustomizationProfile.Import(CustomizationProfile.Export(settings),imported);
+            Assert(imported.FullscreenQuietMode && !imported.ClearClipsOnRestart);
+        });
         Fixture("Pre-material preference backups restore the original solid Settings surface",root=>
         {
             var store=new Store(root);var old=System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(new Settings{Width=333}))!;

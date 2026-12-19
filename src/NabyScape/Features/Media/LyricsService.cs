@@ -69,6 +69,8 @@ internal sealed partial class LyricsService : IDisposable
     private readonly Dictionary<string,LyricResult> cache=new();
     private CancellationTokenSource? pending;
     private string key="";
+    internal bool AllLanguages {get;set;}
+    private string SourceKey=>SelectedSource=="Automatic" && AllLanguages?"Automatic (all languages)":SelectedSource;
     private bool disposed;
     private readonly HashSet<object> consumers=new();
     internal void Acquire(object owner)=>consumers.Add(owner);
@@ -86,7 +88,7 @@ internal sealed partial class LyricsService : IDisposable
     {
         if(disposed)return;
         if(!enabled || !compatible){Cancel();key="";Set(new(Array.Empty<LyricLine>(),enabled?"Choose a music session with a title, artist and playback timeline.":"Lyrics are off."));return;}
-        string selectedSource=SelectedSource;string next=selectedSource+"\n"+TrackKey(title,artist,duration);if(next==key)return;Cancel();key=next;
+        string selectedSource=SelectedSource;string next=SourceKey+"\n"+TrackKey(title,artist,duration);if(next==key)return;Cancel();key=next;
         if(cache.TryGetValue(next,out var found)){Set(found);return;}
         var request=new CancellationTokenSource();pending=request;Set(new(Array.Empty<LyricLine>(),"Finding synced lyrics…"));
         try
@@ -95,7 +97,7 @@ internal sealed partial class LyricsService : IDisposable
             {
                 var match=await FindAutomatic(title,artist==mediaSource?"":artist,duration,request.Token);
                 if(request.IsCancellationRequested || disposed || key!=next)return;
-                var automatic=match==null?new LyricResult(Array.Empty<LyricLine>(),"No matching English, Japanese or Korean lyrics. Try another source or LRC."):new LyricResult(LyricTiming.Parse(match.Value.Choice.Lrc),"Synced lyrics · "+match.Value.Source+" · Automatic");
+                var automatic=match==null?new LyricResult(Array.Empty<LyricLine>(),AllLanguages?"No matching timed lyrics. Try another source or LRC.":"No matching English, Japanese or Korean lyrics. Try all languages in Audio settings."):new LyricResult(LyricTiming.Parse(match.Value.Choice.Lrc),"Synced lyrics · "+match.Value.Source+" · Automatic");
                 if(automatic.Lines.Length>0){if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[next]=automatic;}
                 Set(automatic);return;
             }
@@ -112,7 +114,18 @@ internal sealed partial class LyricsService : IDisposable
             if(duration>=1 && duration<=3600)query+="&duration="+Math.Round(duration).ToString(CultureInfo.InvariantCulture);
             using var response=await client.GetAsync(query,HttpCompletionOption.ResponseHeadersRead,request.Token);
             LyricResult result;
-            if(response.StatusCode==HttpStatusCode.NotFound)result=new(Array.Empty<LyricLine>(),"No synced lyrics for this track.");
+            if(response.StatusCode==HttpStatusCode.NotFound)
+            {
+                var candidate=LyricsMetadata.Queries(title,artist).FirstOrDefault();
+                LyricChoice? hit=null;
+                if(candidate!=default)
+                {
+                    var choices=await Search(candidate.Title,candidate.Artist,request.Token,freeText:true);
+                    hit=LyricsMetadata.Best(choices,candidate,duration);
+                }
+                result=hit==null?new(Array.Empty<LyricLine>(),"No synced lyrics for this track."):
+                    new(LyricTiming.Parse(hit.Lrc),"Synced lyrics · LRCLIB");
+            }
             else
             {
                 response.EnsureSuccessStatusCode();if(response.Content.Headers.ContentLength>1024*1024)throw new InvalidDataException("Lyrics response is too large.");
@@ -132,11 +145,13 @@ internal sealed partial class LyricsService : IDisposable
         {if(!request.IsCancellationRequested && !disposed && key==next)Set(new(Array.Empty<LyricLine>(),"Lyrics unavailable. Tap Retry."));}
         finally{if(ReferenceEquals(pending,request))pending=null;request.Dispose();}
     }
-    internal async Task<LyricChoice[]> Search(string title,string artist,CancellationToken token,Uri? endpoint=null)
+    internal async Task<LyricChoice[]> Search(string title,string artist,CancellationToken token,Uri? endpoint=null,bool freeText=false)
     {
         var baseUri=endpoint??new Uri("https://lrclib.net/");
         if(!baseUri.IsAbsoluteUri || !(baseUri.Scheme=="https" || baseUri.Scheme=="http" && baseUri.IsLoopback) || baseUri.UserInfo.Length>0 || baseUri.Query.Length>0 || baseUri.Fragment.Length>0)throw new InvalidDataException("Use an HTTPS API base URL, or a local HTTP server.");
-        var url=new Uri(baseUri.AbsoluteUri.TrimEnd('/')+"/api/search?track_name="+Uri.EscapeDataString(title)+"&artist_name="+Uri.EscapeDataString(artist));
+        var terms=freeText?"q="+Uri.EscapeDataString(LyricsMetadata.SearchTerms(title,artist)):
+            "track_name="+Uri.EscapeDataString(title)+"&artist_name="+Uri.EscapeDataString(artist);
+        var url=new Uri(baseUri.AbsoluteUri.TrimEnd('/')+"/api/search?"+terms);
         string json=await client.GetStringAsync(url,token);
         using var document=JsonDocument.Parse(json);var result=new List<LyricChoice>();
         if(document.RootElement.ValueKind!=JsonValueKind.Array)return result.ToArray();
@@ -191,12 +206,12 @@ internal sealed partial class LyricsService : IDisposable
     internal void Import(string title,string artist,double duration,string lrc,string origin="Local LRC · this session")
     {
         var lines=LyricTiming.Parse(lrc);if(lines.Length==0)throw new InvalidDataException("Choose an LRC file with [mm:ss] line timestamps.");
-        Cancel();key=SelectedSource+"\n"+TrackKey(title,artist,duration);var result=new LyricResult(lines,origin);if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[key]=result;Set(result);
+        Cancel();key=SourceKey+"\n"+TrackKey(title,artist,duration);var result=new LyricResult(lines,origin);if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[key]=result;Set(result);
     }
     internal void ImportPlain(string title,string artist,double duration,string text,string origin)
     {
         if(string.IsNullOrWhiteSpace(text) || text.Length>100000)throw new InvalidDataException("Plain lyrics are empty or too large.");
-        Cancel();key=SelectedSource+"\n"+TrackKey(title,artist,duration);var result=new LyricResult(Array.Empty<LyricLine>(),origin,text);if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[key]=result;Set(result);
+        Cancel();key=SourceKey+"\n"+TrackKey(title,artist,duration);var result=new LyricResult(Array.Empty<LyricLine>(),origin,text);if(cache.Count>=20)cache.Remove(cache.Keys.First());cache[key]=result;Set(result);
     }
     internal void Retry(){cache.Remove(key);key="";}
     internal void Cancel(){if(pending!=null){pending.Cancel();pending=null;key="";}}

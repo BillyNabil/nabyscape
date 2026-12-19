@@ -254,7 +254,16 @@ public sealed partial class SettingsWindow : Window
         focus.Children.Add(UI.Caption("New durations apply to the next session.",11,UI.Muted));page.Children.Add(Section("Focus sessions",focus));
         page.Children.Add(Section("Stopwatch",new StopwatchView(app),UI.Caption("Count elapsed time with Start, Pause, Resume and Reset. Sleep is counted, and the session survives restart. Tab to a button and press Space or Enter. Enable Stopwatch above to show it in Focus.",11,UI.Muted)));
         HoverPageSettings();
-        page.Children.Add(Section("Clipboard history",Check("Save text & image history locally",s.ClipboardHistory,v=>s.ClipboardHistory=v),UI.Caption("Off by default. Capture starts only when enabled. Turning it off clears saved history and images. Pause and pin items in Tools → Clipboard.",12,UI.Muted)));
+        var retentionHours=new[]{0,1,24,168,720};
+        var retention=new ComboBox{ItemsSource=new[]{"Keep until removed","1 hour","24 hours","7 days","30 days"}.Select(Localization.Text).ToArray(),SelectedIndex=Array.IndexOf(retentionHours,s.ClipRetentionHours)};
+        UI.Named(retention,"Clear unpinned items after");
+        retention.SelectionChanged+=(_,_)=>{if(retention.SelectedIndex<0)return;s.ClipRetentionHours=retentionHours[retention.SelectedIndex];Save();};
+        page.Children.Add(Section("Clipboard history",
+            Check("Save text & image history locally",s.ClipboardHistory,v=>s.ClipboardHistory=v),
+            UI.Caption("Turning history off clears all saved items, including pins. Pause capture or pin items in Tools → Clipboard.",12,UI.Muted),
+            Check("Clear unpinned items when NabyScape starts",s.ClearClipsOnRestart,v=>s.ClearClipsOnRestart=v),
+            UI.Text("Clear unpinned items after",12),retention,
+            UI.Caption("Automatic cleanup also applies to existing items. Pinned items stay until you remove them or turn history off.",12,UI.Muted)));
     }
     private void Move<T>(System.Collections.Generic.List<T> list,int index,int delta)
     {int to=index+delta;if(to<0 || to>=list.Count)return;(list[index],list[to])=(list[to],list[index]);Save();Navigate(current);}

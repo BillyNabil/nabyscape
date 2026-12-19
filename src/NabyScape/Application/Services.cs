@@ -37,7 +37,6 @@ public sealed class MediaService : IDisposable
     private bool disposed;
     private int generation,managerGeneration;
     private bool enabled=true,managerInitializing;
-    private string artworkKey="";
     private long timelineStamp;
     private (double elapsed,double duration) timelineSample;
     private readonly MediaTimelineClock timelineClock=new();
@@ -175,17 +174,18 @@ public sealed class MediaService : IDisposable
         var version=++generation; var session=selected;
         try
         {
-            if(session==null) { artworkKey="";timelineStamp=0;timelineSample=(0,0);Title="Nothing playing";Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
+            if(session==null) { timelineStamp=0;timelineSample=(0,0);Title="Nothing playing";Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
             var p=await session.TryGetMediaPropertiesAsync();
             if(disposed || version!=generation)return;
-            if(p==null){Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return;}
-            string key=session.SourceAppUserModelId+"\n"+p.Title+"\n"+p.Artist+"\n"+p.AlbumTitle;
-            ImageSource? artwork=key==artworkKey?Artwork:null;
-            if(p.Thumbnail!=null && artwork==null)
+            if(p==null){Artwork=null;Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return;}
+            // SMTC can deliver the new cover after the title, with identical text metadata.
+            // Re-read on metadata events. Playback and timeline events do not load images.
+            ImageSource? artwork=null;
+            if(p.Thumbnail is { } thumbnail)
             {
                 try
                 {
-                    using var stream=await p.Thumbnail.OpenReadAsync();
+                    using var stream=await thumbnail.OpenReadAsync();
                     if(stream.Size>0 && stream.Size<=10*1024*1024)
                     {
                         using var managed=stream.AsStreamForRead();
@@ -199,7 +199,7 @@ public sealed class MediaService : IDisposable
             Title=string.IsNullOrWhiteSpace(p.Title) ? "Untitled media" : p.Title;
             Artist=string.IsNullOrWhiteSpace(p.Artist) ? session.SourceAppUserModelId : p.Artist;
             ReadPlayback(session);
-            artworkKey=key;Artwork=artwork;Changed?.Invoke();
+            Artwork=artwork;Changed?.Invoke();
         }
         catch(Exception ex) { if(disposed || version!=generation)return;log(ex);Artist="Media session unavailable";CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke(); }
     }

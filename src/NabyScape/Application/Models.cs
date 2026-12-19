@@ -73,6 +73,8 @@ public sealed partial class Settings
     public bool MonitorProcesses { get; set; }=true;
     public List<WidgetSetting> HoverViews { get; set; }=new[]{"media","timer","focus","calendar","notes","files","system"}.Select(id=>new WidgetSetting{Id=id,Enabled=id!="system"}).ToList();
     public bool ClipboardHistory { get; set; }
+    public bool ClearClipsOnRestart { get; set; }
+    public int ClipRetentionHours { get; set; }
     public List<WidgetSetting> Tools {get;set;}=ToolNames.Keys.Select(id=>new WidgetSetting{Id=id}).ToList();
     public static readonly Dictionary<string,string> ToolNames=new(){["files"]="File shelf",["notes"]="Notes",["tasks"]="Tasks",["clips"]="Clipboard",["calendar"]="Calendar",["awake"]="Keep awake",["links"]="Clean links",["power"]="Power plan",["weather"]="Weather"};
     public bool ToolEnabled(string id)=>Widgets.FirstOrDefault(t=>t.Id==id)?.Enabled ?? (Widgets.Any(w=>w.Id=="tools" && w.Enabled) && Tools.Any(t=>t.Id==id && t.Enabled));
@@ -98,6 +100,7 @@ public sealed partial class Settings
     public bool ReduceMotion { get; set; }
     public bool HideFullscreen { get; set; } = true;
     public bool HideMaximized { get; set; }
+    public bool FullscreenQuietMode { get; set; }
     public bool AlwaysTucked {get;set;}
     public double TuckEdge {get;set;}=6;
     public bool TuckHotkeyEnabled {get;set;}=true;
@@ -140,6 +143,7 @@ public sealed partial class Settings
         DownloadsFolder??="";
         static double Clamp(double value,double min,double max,double fallback) => double.IsFinite(value) ? Math.Clamp(value,min,max) : fallback;
         TuckEdge=Clamp(TuckEdge,0,12,6);
+        if(ClipRetentionHours is not (0 or 1 or 24 or 168 or 720))ClipRetentionHours=0;
         if(TuckHotkeyKey==null || TuckHotkeyKey.Length!=1 || TuckHotkeyKey[0]<'A' || TuckHotkeyKey[0]>'Z')TuckHotkeyKey="T";
         if(TuckHotkeyModifiers is not ("Ctrl+Alt" or "Ctrl+Shift" or "Alt+Shift"))TuckHotkeyModifiers="Ctrl+Alt";
         Width=ClampClosedWidth(Width); Height=Clamp(Height,28,72,32); Radius=Clamp(Radius,0,40,16);

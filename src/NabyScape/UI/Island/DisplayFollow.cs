@@ -74,7 +74,7 @@ public sealed partial class OverlayWindow
         }
         if(!pointerCheck.IsEnabled){followPolicy.Reset();ResolveFollow(true);pointerCheck.Start();}
     }
-    private bool HiddenTuckHover=>IsTucked && app.Settings.TuckEdge==0 && !userHidden;
+    private bool HiddenTuckHover=>!quietFullscreen && IsTucked && app.Settings.TuckEdge==0 && !userHidden;
     private void CheckHiddenTuckEdge()
     {
         if(!HiddenTuckHover || !Native.CursorPoint(out var point))return;

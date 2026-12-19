@@ -45,7 +45,7 @@ internal sealed class LyricsSourcesControl : StackPanel
         pending?.Cancel();menu.Children.Clear();Heading("Lyrics source");AutomationPropertiesStatus(true);
         Row("Lyric text",app.Settings.LyricsTextMode=="Romaji"?"Japanese Romaji":"Original script",ShowTextChoices);
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
-        Row("Automatic","English · Japanese · Korean",()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
+        Row("Automatic",app.Settings.LyricsAllLanguages?"All languages":"English · Japanese · Korean",()=>{popup.IsOpen=false;app.Lyrics.SelectedSource="Automatic";retry();},app.Lyrics.SelectedSource=="Automatic");
         menu.Children.Add(new Separator{Margin=new(0,6,0,6)});
         foreach(string source in LyricsProviders.Names)
         {

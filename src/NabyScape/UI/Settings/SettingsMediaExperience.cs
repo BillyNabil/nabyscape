@@ -17,7 +17,9 @@ public sealed partial class SettingsWindow
         var textMode=new ComboBox{ItemsSource=new[]{"Original script","Japanese Romaji · Latin letters"},SelectedIndex=s.LyricsTextMode=="Romaji"?1:0};UI.Named(textMode,"Lyrics writing system");
         textMode.SelectionChanged+=(_,_)=>{s.LyricsTextMode=textMode.SelectedIndex==1?"Romaji":"Original";app.Lyrics.SetTextMode(s.LyricsTextMode);Save();};
         timing.Children.Insert(0,UI.Text("Lyric text",11,UI.Muted));timing.Children.Insert(1,textMode);
-        page.Children.Add(Section("Lyrics",LyricsAnimationExample(),Check("Show synced lyrics in the media panel",s.LyricsEnabled,v=>s.LyricsEnabled=v),UI.Text("Automatic finds timed lyrics across public catalogues using the current title, artist and duration. Choose a source from the Lyrics menu. Romaji is generated offline; availability varies by track.",11,UI.Muted),presets,timing,UI.Text("The lyrics icon beside playback controls toggles this preference. Slide follows each new line; Focus softly emphasizes it; Karaoke sweeps across the line using line timing. Reduce Motion keeps the text static. Tab to the lyrics button and press Space to show or hide.",11,UI.Muted)));
+        page.Children.Add(Section("Lyrics",LyricsAnimationExample(),Check("Show synced lyrics in the media panel",s.LyricsEnabled,v=>s.LyricsEnabled=v),
+            Check("Search all languages automatically",s.LyricsAllLanguages,v=>s.LyricsAllLanguages=v),
+            UI.Text("Leave this off to limit automatic results to English, Japanese and Korean. Automatic finds timed lyrics across public catalogues using the current title, artist and duration. Choose a source from the Lyrics menu. Romaji is generated offline; availability varies by track.",11,UI.Muted),presets,timing,UI.Text("The lyrics icon beside playback controls toggles this preference. Slide follows each new line; Focus softly emphasizes it; Karaoke sweeps across the line using line timing. Reduce Motion keeps the text static. Tab to the lyrics button and press Space to show or hide.",11,UI.Muted)));
     }
     private FrameworkElement LyricsAnimationExample()
     {

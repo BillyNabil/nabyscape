@@ -21,6 +21,8 @@ internal static class LyricsMetadata
         return Replace(value,@"\s+"," ").Trim();
     }
     internal static string CleanArtist(string artist)=>Replace(Replace(artist,@"\s*[-–—]\s*Topic\s*$",""),@"VEVO\s*$","").Trim();
+    private static string WithoutCredits(string text)
+        =>Replace(text,@"\s*[\[(]\s*(?:feat(?:uring)?|ft|prod)\.?\s+[^\])]+[\])]\s*$|\s+(?:feat(?:uring)?|ft)\.?\s+.+$","").Trim();
     internal static LyricsQuery[] Queries(string title,string artist)
     {
         title=CleanTitle(title);artist=CleanArtist(artist);
@@ -29,7 +31,14 @@ internal static class LyricsMetadata
         if(split.Success && (artist.Length==0 || Key(split.Groups[1].Value)==Key(artist)))queries.Add(new(CleanTitle(split.Groups[2].Value),CleanArtist(split.Groups[1].Value)));
         if(title.Length>0 && artist.Length>0)queries.Add(new(title,artist));
         if(split.Success)queries.Add(new(CleanTitle(split.Groups[2].Value),CleanArtist(split.Groups[1].Value)));
-        return queries.Where(q=>q.Title.Length>0 && q.Artist.Length>0).Distinct().Take(2).ToArray();
+        // Retry without credits, but never strip a version such as (Live) or (Remix).
+        return queries.SelectMany(q=>new[]{q,new LyricsQuery(WithoutCredits(q.Title),WithoutCredits(q.Artist))})
+            .Where(q=>q.Title.Length>0 && q.Artist.Length>0).Distinct().Take(3).ToArray();
+    }
+    internal static string SearchTerms(string title,string artist)
+    {
+        var text=(WithoutCredits(title)+" "+WithoutCredits(artist)).Normalize(NormalizationForm.FormD);
+        return new string(text.Where(c=>CharUnicodeInfo.GetUnicodeCategory(c)!=UnicodeCategory.NonSpacingMark).ToArray()).Normalize();
     }
     internal static string Key(string value)
     {
@@ -39,7 +48,9 @@ internal static class LyricsMetadata
     }
     internal static LyricChoice? Best(IEnumerable<LyricChoice> choices,LyricsQuery query,double duration,bool checkLanguage=false)
     {
-        return choices.Where(c=>Key(CleanTitle(c.Title))==Key(query.Title) && Key(CleanArtist(c.Artist))==Key(query.Artist))
+        string title=Key(WithoutCredits(query.Title)),artist=Key(WithoutCredits(query.Artist));
+        if(title.Length==0 || artist.Length==0)return null;
+        return choices.Where(c=>Key(WithoutCredits(CleanTitle(c.Title)))==title && Key(WithoutCredits(CleanArtist(c.Artist)))==artist)
             .Where(c=>c.Duration<=0 || duration<=0 || Math.Abs(c.Duration-duration)<=Math.Clamp(duration*.04,5,12))
             .Where(c=>LyricTiming.Parse(c.Lrc).Length>0)
             .OrderBy(c=>c.Duration>0 && duration>0?Math.Abs(c.Duration-duration):double.MaxValue)
@@ -51,6 +62,7 @@ internal sealed partial class LyricsService
 {
     internal async Task<(LyricChoice Choice,string Source)?> FindAutomatic(string title,string artist,double duration,CancellationToken token)
     {
+        bool filterLanguage=!AllLanguages;
         var queries=LyricsMetadata.Queries(title,artist);if(queries.Length==0)return null;
         using var total=CancellationTokenSource.CreateLinkedTokenSource(token);total.CancelAfter(TimeSpan.FromSeconds(8));
         async Task<(LyricChoice Choice,string Source)?> Attempt(string source,CancellationToken race)
@@ -61,7 +73,14 @@ internal sealed partial class LyricsService
                 foreach(var query in queries)
                 {
                     var choices=source=="LRCLIB"?await Search(query.Title,query.Artist,attempt.Token):source=="BiniLyrics"?await SearchBini(query.Title,query.Artist,attempt.Token,2):await FetchProvider(source,query.Title,query.Artist,duration,attempt.Token);
-                    var selected=await Task.Run(()=>LyricsMetadata.Best(choices,query,duration,true),attempt.Token);
+                    var selected=await Task.Run(()=>LyricsMetadata.Best(choices,query,duration,filterLanguage),attempt.Token);
+                    if(selected!=null)return (selected,source);
+                }
+                if(source=="LRCLIB")
+                {
+                    var query=queries[0];
+                    var choices=await Search(query.Title,query.Artist,attempt.Token,freeText:true);
+                    var selected=await Task.Run(()=>LyricsMetadata.Best(choices,query,duration,filterLanguage),attempt.Token);
                     if(selected!=null)return (selected,source);
                 }
             }

@@ -31,6 +31,7 @@ internal sealed class AssistantLocalVoiceOptions
     public string Tier {get;set;}="Light · CPU";
     public string AsrProtocol {get;set;}="WhisperCpp";
     public string AsrUrl {get;set;}="http://127.0.0.1:8080/";
+    public string AsrLanguage {get;set;}="auto";
     public string AsrModel {get;set;}="tiny";
     public string TtsEngine {get;set;}="Windows voice";
     public string TtsUrl {get;set;}="http://127.0.0.1:8880/v1/";
@@ -107,6 +108,14 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
             }
         }
     }
+    internal static void AddRecognitionFields(MultipartFormDataContent form,AssistantLocalVoiceOptions settings)
+    {
+        if(settings.AsrProtocol!="WhisperCpp")form.Add(new StringContent(settings.AsrModel),"model");
+        // Keep managed whisper.cpp packs on their own automatic detection setting.
+        var language=settings.Managed?"auto":(settings.AsrLanguage??"").Trim().Split('-','_')[0].ToLowerInvariant();
+        if(settings.Managed || (language.Length==2 && language.All(char.IsAsciiLetter)))
+            form.Add(new StringContent(language),"language");
+    }
     private async Task Recognize(byte[] pcm)
     {
         var token=sessionToken;bool failed=false;
@@ -120,7 +129,7 @@ internal sealed partial class LocalAssistantVoice : IAssistantVoice
             {
             using var form=new MultipartFormDataContent();var file=new ByteArrayContent(wav.ToArray());file.Headers.ContentType=new MediaTypeHeaderValue("audio/wav");form.Add(file,"file","voice.wav");form.Add(new StringContent("json"),"response_format");
             bool cpp=options.AsrProtocol=="WhisperCpp";
-            if(cpp)form.Add(new StringContent("auto"),"language");else form.Add(new StringContent(options.AsrModel),"model");
+            AddRecognitionFields(form,options);
             using var request=new HttpRequestMessage(HttpMethod.Post,new Uri(Endpoint(options.AsrUrl),cpp?"inference":"audio/transcriptions")){Content=form};
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromMinutes(2));
             using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);

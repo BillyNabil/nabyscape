@@ -11,6 +11,7 @@ public sealed partial class Settings
     public double WaveformSensitivity {get;set;}=1.35;
     public bool MediaIntegrationEnabled {get;set;}=true;
     public bool LyricsEnabled {get;set;}
+    public bool LyricsAllLanguages {get;set;}
     public string LyricsAnimation {get;set;}="Slide";
     public string LyricsTextMode {get;set;}="Original";
     public double LyricsOffset {get;set;}

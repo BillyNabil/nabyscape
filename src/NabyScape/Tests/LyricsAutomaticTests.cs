@@ -74,6 +74,25 @@ internal static class LyricsAutomaticTests
             Assert(LyricsMetadata.Best(choices,new("Song","Artist"),180)==choices[4]);
             Assert(LyricsMetadata.Best(choices.Take(3),new("Song","Artist"),180)==null);
         });
+        test("All languages and normalized LRCLIB fallback handle accents and credits",()=>Task.Run(async()=>
+        {
+            var fake=new Fake((request,token)=>Task.FromResult(Json(request.RequestUri!.Query=="?q=Despecha%20Rosalia"
+                ?JsonSerializer.Serialize(new[]{new{trackName="DESPECHÁ",artistName="ROSALÍA",duration=180,syncedLyrics="[00:01]En el jardín las flores de la primavera se despiertan con el sol."}}):"[]")));
+            using var service=new LyricsService(fake,new AssistantMemoryKeys()){AllLanguages=true};
+            await service.Load("Rosalía - Despechá (feat. Guest)","Rosalía",180,true,true);
+            Assert(service.Result.Lines.Length==1 && service.Result.Status.Contains("LRCLIB"));
+            service.AllLanguages=false;
+            await service.Load("Rosalía - Despechá (feat. Guest)","Rosalía",180,true,true);
+            Assert(service.Result.Lines.Length==0);
+        }).GetAwaiter().GetResult());
+        test("Manual LRCLIB retries search after a missing exact match",()=>Task.Run(async()=>
+        {
+            var fake=new Fake((r,t)=>Task.FromResult(r.RequestUri!.AbsolutePath=="/api/get"?
+                new HttpResponseMessage(HttpStatusCode.NotFound):Json(Hits("Déjà Vu","Artist"))));
+            using var service=new LyricsService(fake,new AssistantMemoryKeys()){SelectedSource="LRCLIB"};
+            await service.Load("Artist - Deja Vu [HD]","Artist",180,true,true);
+            Assert(service.Result.Lines.Length==1 && fake.Requests.Count==2);
+        }).GetAwaiter().GetResult());
         test("Automatic races bounded public sources, falls back after failures and cancels the loser",()=>Task.Run(async()=>
         {
             var cancelled=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

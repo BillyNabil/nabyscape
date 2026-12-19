@@ -92,6 +92,24 @@ public static class ProductivityTests
             restored.RemoveFile(directory+Path.DirectorySeparatorChar);
             Assert(restored.Shelf.Count==1 && Directory.Exists(directory));
         });
+        Check("Productivity: expiry preserves pins, persists removals and cleans image files",root=>
+        {
+            var now=DateTimeOffset.UtcNow;
+            using(var service=Service(root))
+            {
+                service.SetClipboardEnabled(true);
+                service.IngestText("pinned");service.ToggleClipPin(service.Clips[0].Id);
+                service.IngestImage(Png());var image=service.Clips[0];
+                foreach(var clip in service.Clips)clip.Timestamp=now.AddHours(-24);
+                service.IngestText("recent");
+                service.ExpireClips(0,now);
+                Assert(service.Clips.Count==3 && File.Exists(image.ImagePath));
+                service.ExpireClips(24,now);
+                Assert(service.Clips.Count==2 && !File.Exists(image.ImagePath));
+            }
+            using var restored=Service(root);Assert(restored.Clips.Count==2);
+            restored.ExpireClips(0,now,true);Assert(restored.Clips.Single().Text=="pinned");
+        });
         Check("Productivity: clipboard deduplication, empty exclusion and text cap",root=>
         {
             using var service=Service(root); service.SetClipboardEnabled(true);

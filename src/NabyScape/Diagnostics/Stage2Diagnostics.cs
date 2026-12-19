@@ -38,6 +38,15 @@ internal static class Stage2Diagnostics
                 if(external.MainWindowHandle==IntPtr.Zero)continue;
                 await Task.Delay(250);s.HideMaximized=s.HideFullscreen=true;app.ChangeSettings();island.DiagnosticEnvironment(external.MainWindowHandle);island.CheckEnvironment();
                 Check(kind+" automatic rule tucks to six DIP",island.IsTucked && Math.Abs(island.VisibleBounds.Height-6)<.1);
+                if(kind=="fullscreen")
+                {
+                    s.FullscreenQuietMode=true;app.ChangeSettings();island.DiagnosticPointerPresent=true;
+                    island.CheckEnvironment();island.RevealTuckedPreview();
+                    Check("Fullscreen quiet mode hides the hover edge even under the cursor",
+                        island.IsTucked && !island.IsPeeking && !island.VisiblePoint(new System.Windows.Point(s.Width/2,0)) &&
+                        Math.Abs(island.TuckOffset+s.Height)<.1);
+                    s.FullscreenQuietMode=false;island.DiagnosticPointerPresent=false;
+                }
                 s.HideMaximized=s.HideFullscreen=false;app.ChangeSettings();island.CheckEnvironment();Check(kind+" disabled rule restores visible state",!island.IsTucked);
             }
             finally{island.DiagnosticEnvironment(IntPtr.Zero);if(!external.HasExited){external.CloseMainWindow();if(!await Task.Run(()=>external.WaitForExit(1500)))external.Kill();}}
