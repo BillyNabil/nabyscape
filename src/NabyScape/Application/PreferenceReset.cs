@@ -67,6 +67,7 @@ internal static class PreferenceReset
         foreach(string key in Keys(null))
         {
             if(PremiumPreferences.Keys.Contains(key) || AppearanceTheme.Keys.Contains(key) || key is "DisplayMode" or "SettingsMaterial"
+                or nameof(Settings.NewsApiBaseUrl) or nameof(Settings.NewsConnected)
                 or nameof(Settings.ClearClipsOnRestart) or nameof(Settings.ClipRetentionHours)
                 or nameof(Settings.FullscreenQuietMode) or nameof(Settings.LyricsAllLanguages) || Categories["Application"].Contains(key))continue;
             bool nullable=Nullable.GetUnderlyingType(typeof(Settings).GetProperty(key)!.PropertyType)!=null;
@@ -74,6 +75,8 @@ internal static class PreferenceReset
                 throw new InvalidDataException("The preference backup is incomplete: "+key);
         }
         var restored=json.RootElement.Deserialize<Settings>()??throw new InvalidDataException("The preference backup is empty.");
+        // A pre-News backup carries no consent to a network provider.
+        if(!json.RootElement.TryGetProperty(nameof(Settings.NewsApiBaseUrl),out _))restored.NewsConnected=false;
         var candidate=Clone(target);
         foreach(string key in Keys(null))Copy(restored,candidate,key);
         candidate.Normalize();Commit(store,target,candidate);

@@ -110,9 +110,12 @@ internal sealed class NewsView : UserControl
     internal async Task Reload(bool force=false)
     {
         request?.Cancel();request?.Dispose();request=new();var current=request;
-        if(!app.Settings.NewsConnected){busy=false;Shown=null;stories.Children.Clear();Message(Localization.Text("Connect Anyway News to load the summary."));refresh.IsEnabled=false;return;}
+        if(!app.Settings.NewsConnected){busy=false;Render(null);updated.Text="";Message(Localization.Text("Connect Anyway News to load the summary."));refresh.IsEnabled=false;return;}
         string address=app.Settings.NewsApiBaseUrl;busy=true;refresh.IsEnabled=false;
-        var saved=app.News.Saved(address);if(!ReferenceEquals(Shown,saved))Render(saved);if(saved==null)Message(Localization.Text("Loading news…"));
+        var saved=app.News.Saved(address);
+        if(!ReferenceEquals(Shown,saved))Render(saved);
+        updated.Text=saved?.FetchedAt.ToLocalTime().ToString("HH:mm")??"";
+        if(saved==null)Message(Localization.Text("Loading news…"));
         try
         {
             var snapshot=await app.News.Get(address,force,current.Token);if(current!=request || !IsLoaded || !IsVisible)return;
@@ -122,16 +125,17 @@ internal sealed class NewsView : UserControl
                 try{var bytes=await app.News.Cover(address,first.Cover,current.Token);if(bytes!=null && current==request && ReferenceEquals(cover,target))target.Source=Decode(bytes,800);}
                 catch(Exception ex) when(ex is OperationCanceledException or System.Net.Http.HttpRequestException or IOException or NotSupportedException or FormatException or System.Runtime.InteropServices.COMException){/* A failed image does not remove the story. */}
             }
+            if(current!=request || current.IsCancellationRequested || !IsVisible)return;
             await Task.WhenAll(avatars.Where(slot=>slot.Image.Source==null).ToArray().Select(slot=>LoadAvatar(slot.Image,slot.Path,address,current)));
         }
         catch(OperationCanceledException){if(current==request && IsVisible)Message(Localization.Text("The news request timed out. Try refreshing."));}
-        catch(Exception ex) when(ex is System.Net.Http.HttpRequestException or InvalidDataException or System.Text.Json.JsonException or ArgumentException)
+        catch(Exception ex) when(ex is System.Net.Http.HttpRequestException or InvalidDataException or IOException or System.Text.Json.JsonException or ArgumentException)
         {
             if(current==request && IsVisible)
             {
                 string detail=ex switch {
                     System.Net.Http.HttpRequestException {StatusCode:{} code}=>Localization.Format("News API is unavailable ({0}). Try again later.",(int)code),
-                    System.Net.Http.HttpRequestException=>Localization.Text("News could not be loaded. Check your connection and try again."),
+                    System.Net.Http.HttpRequestException or IOException=>Localization.Text("News could not be loaded. Check your connection and try again."),
                     System.Text.Json.JsonException=>Localization.Text("The news API returned an unknown format."),
                     _=>ex.Message
                 };

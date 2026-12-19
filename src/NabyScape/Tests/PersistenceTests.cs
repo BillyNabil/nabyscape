@@ -55,11 +55,11 @@ internal static class PersistenceTests
         {
             var store=new Store(root);
             var old=System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(new Settings{Width=325}))!.AsObject();
-            foreach(string name in new[]{"LyricsAllLanguages","FullscreenQuietMode","ClipRetentionHours","ClearClipsOnRestart"})old.Remove(name);
+            foreach(string name in new[]{"LyricsAllLanguages","FullscreenQuietMode","ClipRetentionHours","ClearClipsOnRestart","NewsConnected","NewsApiBaseUrl"})old.Remove(name);
             File.WriteAllText(Path.Combine(root,"preference-backup.json"),old.ToJsonString());
             var settings=new Settings();PreferenceReset.Restore(store,settings);
             Assert(settings.Width==325 && !settings.FullscreenQuietMode && !settings.LyricsAllLanguages &&
-                settings.ClipRetentionHours==0 && !settings.ClearClipsOnRestart);
+                settings.ClipRetentionHours==0 && !settings.ClearClipsOnRestart && !settings.NewsConnected && settings.NewsApiBaseUrl==NewsService.DefaultApi);
             settings.FullscreenQuietMode=true;settings.ClearClipsOnRestart=true;
             var imported=new Settings();CustomizationProfile.Import(CustomizationProfile.Export(settings),imported);
             Assert(imported.FullscreenQuietMode && !imported.ClearClipsOnRestart);

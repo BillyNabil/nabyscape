@@ -149,7 +149,10 @@ internal sealed class NewsService : IDisposable
             if(item.ValueKind!=JsonValueKind.Object)continue;
             string id=Text(item,"postId",80),title=Text(item,"head",2000);
             if(title.Length==0 || !seen.Add(id.Length>0?id:title))continue;
-            var notes=item.TryGetProperty("notes",out var n) && n.ValueKind==JsonValueKind.Array?n.EnumerateArray().Where(x=>x.ValueKind==JsonValueKind.String).Select(x=>x.GetString()!).ToArray():Array.Empty<string>();
+            // One WPF element per note. Reject excessive lists rather than silently dropping attribution.
+            if(item.TryGetProperty("notes",out var n) && n.ValueKind==JsonValueKind.Array && n.GetArrayLength()>64)
+                throw new InvalidDataException(Localization.Text("The news response is too large."));
+            var notes=n.ValueKind==JsonValueKind.Array?n.EnumerateArray().Where(x=>x.ValueKind==JsonValueKind.String).Select(x=>x.GetString()!).ToArray():Array.Empty<string>();
             string source=Text(item,"source",200);
             int sourceCount=item.TryGetProperty("nsrc",out var ns) && ns.ValueKind==JsonValueKind.Number && ns.TryGetInt32(out int count)?Math.Max(0,count):0;
             var url=SafeLink(Text(item,"url"));

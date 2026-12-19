@@ -55,6 +55,13 @@ internal static class NewsTests
             Assert(NewsService.CoverUri("https://example.org/api","file:///secret")==null);
             Assert(NewsService.AppLink.Host=="t.me" && NewsService.AppLink.Query=="?startapp");
         });
+        test("News rejects excessive note controls without truncating attributions",()=>
+        {
+            var body="{\"items\":[{\"head\":\"Story\",\"notes\":["+string.Join(',',Enumerable.Repeat("\"note\"",65))+"]}]}";
+            try{NewsService.Parse(Encoding.UTF8.GetBytes(body),DateTimeOffset.UtcNow);}
+            catch(InvalidDataException){return;}
+            throw new Exception("Expected a bounded news card.");
+        });
         test("News preserves full legal notes, deduplicates stories and limits digest",()=>
         {
             string item="{\"postId\":123,\"head\":\"Новость\",\"notes\":[\"Не обрезать эту сноску\"]}";
