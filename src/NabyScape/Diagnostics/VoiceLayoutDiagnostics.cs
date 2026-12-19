@@ -137,15 +137,25 @@ internal static class VoiceLayoutDiagnostics
             {
                 var window=feedbackWindow;window.Show();await Settle(window);
                 var saved=Field<TextBlock>(window,"status");
-                settings.CoverAmbient=!settings.CoverAmbient;Invoke(window,"Save");await Task.Delay(650);
-                check("Settings confirms the actual saved preference and active state",app.SettingsSaveSucceeded && saved.Text.Contains("Ambient light: ") && saved.Text.StartsWith("Saved · "));
+                // Rendering can delay the dispatcher under load. Observe the real
+                // debounce timer, retaining a bound if the save never runs.
+                var timer=Field<System.Windows.Threading.DispatcherTimer>(window,"saveTimer");
+                async Task SaveAndWait()
+                {
+                    Invoke(window,"Save");
+                    long deadline=Environment.TickCount64+5000;
+                    while(timer.IsEnabled && Environment.TickCount64<deadline)await Task.Delay(30);
+                    if(timer.IsEnabled)throw new TimeoutException("The settings save did not run within five seconds.");
+                }
+                settings.CoverAmbient=!settings.CoverAmbient;await SaveAndWait();
+                check("Settings confirms the actual saved preference and active state",app.SettingsSaveSucceeded && saved.Text.Contains("Ambient light: "+(settings.CoverAmbient?"On":"Off")) && saved.Text.StartsWith("Saved · ") && app.Store.Load<Settings>("settings").CoverAmbient==settings.CoverAmbient);
                 Capture(window,"settings-save-confirmation");
                 using(var locked=new FileStream(Path.Combine(app.Store.DirectoryPath,"settings.json"),FileMode.Open,FileAccess.Read,FileShare.None))
                 {
-                    settings.CoverAmbient=!settings.CoverAmbient;Invoke(window,"Save");await Task.Delay(650);
+                    settings.CoverAmbient=!settings.CoverAmbient;await SaveAndWait();
                     check("Settings disk failure never displays a saved confirmation",!app.SettingsSaveSucceeded && saved.Text.StartsWith("Not saved"));
                 }
-                Invoke(window,"Save");await Task.Delay(650);
+                await SaveAndWait();
                 check("Settings can retry and confirm persistence after a disk failure",app.SettingsSaveSucceeded && saved.Text.StartsWith("Saved · ") && app.Store.Load<Settings>("settings").CoverAmbient==settings.CoverAmbient);
                 Diagnostics.NavigateSettings(window,"AI");await Settle(window);var editor=Field<AssistantProviderSettings>(window,"aiSettings");
                 editor.GetType().GetMethod("SelectSetupSection",Fields)!.Invoke(editor,new object[]{"Chat"});await Settle(window);

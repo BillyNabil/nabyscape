@@ -33,10 +33,14 @@ jobs:
         run: |
           $exe = Join-Path $env:RUNNER_TEMP 'nabyscape/NabyScape.exe'
           foreach ($scenario in @('news', 'speech-setup')) {
-            $report = Join-Path $env:RUNNER_TEMP "nabyscape/$scenario-diagnostics"
+            # Keep test profiles, backups and simulated service data out of the app archive.
+            $report = Join-Path $env:RUNNER_TEMP "nabyscape-checks/$scenario"
             $process = Start-Process -FilePath $exe -ArgumentList @('--diagnostics', ('"' + $report + '"'), '--isolated-diagnostics', "--$scenario-only") -WindowStyle Hidden -PassThru -Wait
-            Get-Content (Join-Path $report 'integration-report.txt')
-            if ($process.ExitCode -ne 0) { throw "$scenario diagnostics failed." }
+            $lines = Get-Content -LiteralPath (Join-Path $report 'integration-report.txt') -ErrorAction Stop
+            $lines
+            if ($process.ExitCode -ne 0 -or !($lines -match '^PASS  ') -or $lines -notcontains 'RESULT: 0 failures') {
+              throw "$scenario diagnostics failed or did not finish."
+            }
           }
       - name: Upload Windows build
         if: success()
