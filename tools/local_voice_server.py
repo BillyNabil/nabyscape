@@ -1,4 +1,4 @@
-"""Optional local ASR bridge. Never started or installed automatically by NabyScape.
+"""Optional local ASR bridge. Never started or installed automatically by OpenScape.
 
 In an isolated Python environment:
   python -m pip install faster-whisper fastapi python-multipart uvicorn

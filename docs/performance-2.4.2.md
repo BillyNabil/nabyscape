@@ -1,4 +1,4 @@
-# NabyScape 2.4.2 performance verification
+# OpenScape 2.4.2 performance verification
 
 Local Windows Release builds; 16 logical processors, WPF render tier 2. No dependency or framework change. The waveform algorithm, number of bars, animation durations, spring/easing, and existing frame-rate policy are retained.
 
@@ -142,10 +142,10 @@ Actual WPF captures with a deterministic local media fixture. Track position, cl
 
 ## Reproduce
 
-Build Release with `build.ps1`, quit running NabyScape instances, then run:
+Build Release with `build.ps1`, quit running OpenScape instances, then run:
 
 ```powershell
-.\artifacts\NabyScape.exe --diagnostics "$PWD\artifacts\performance" --performance-benchmark
+.\artifacts\OpenScape.exe --diagnostics "$PWD\artifacts\performance" --performance-benchmark
 ```
 
 The full run takes about 45 minutes. `--benchmark-runs`, `--benchmark-seconds`, and `--benchmark-scenarios` support focused reruns; label shortened runs separately.

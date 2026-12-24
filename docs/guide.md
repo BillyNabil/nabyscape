@@ -1,8 +1,8 @@
-# NabyScape user and developer guide
+# OpenScape user and developer guide
 
-[Website](https://nabyscape.vercel.app/) · [Searchable user guide](https://nabyscape.vercel.app/docs/) · [Interactive island preview](https://nabyscape.vercel.app/#experience)
+[Website](https://github.com/rc9b8hcntp-svg/openscape) · [Searchable user guide](https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/guide.md) · [Interactive island preview](https://github.com/rc9b8hcntp-svg/openscape#readme)
 
-[**Download 2.27.0 for Windows**](https://nabyscape.vercel.app/#download) · [Release notes](releases/v2.27.0.md). The video shows the v2.10 app with sample content.
+[**Download 2.27.0 for Windows**](https://github.com/rc9b8hcntp-svg/openscape/releases/latest) · [Release notes](releases/v2.27.0.md). The video shows the v2.10 app with sample content.
 
 New installations use the **Daily Notch** layout: 400 × 41 closed island, 526 px panel, 447 × 207 hover, 400 ms motion and dot navigation. The selected daily preferences use a solid black surface, Spectrum waveform, Smoother motion performance, a 2 px tucked edge, and music-only cover-blend ambience at 20%. Idle and None still suppress ambience. [Full recommended preferences](presets/default-preferences.json) · [Portable layout preset](presets/default-layout.json). Existing settings are never replaced on upgrade; explicit preference reset uses this default while preserving personal content, startup and clipboard consent.
 
@@ -11,7 +11,7 @@ New installations use the **Daily Notch** layout: 400 × 41 closed island, 526 p
 These desktop changes are available when you [build from source](#build-from-source). They are separate from the 2.27.0 downloads.
 
 - **Show & hide → Automatic tucking** has a switch to hide the dock completely during fullscreen games and videos on its display. This disables edge hover until fullscreen ends. Normal tucking is still available.
-- **Clipboard** can clear unpinned items each time NabyScape starts or after 1 hour, 24 hours, 7 days or 30 days. Both options start off. Age is measured from the latest copy. Existing items are included. The app checks at startup and about once per minute while running. Pinned entries survive automatic cleanup. Turning off clipboard history clears everything in the app history, including pins.
+- **Clipboard** can clear unpinned items each time OpenScape starts or after 1 hour, 24 hours, 7 days or 30 days. Both options start off. Age is measured from the latest copy. Existing items are included. The app checks at startup and about once per minute while running. Pinned entries survive automatic cleanup. Turning off clipboard history clears everything in the app history, including pins.
 - **Music & sound → Lyrics** can [look for local lyrics first](#local-lyrics-on-main). Turn on **Use local lyrics only** to keep the lyric search offline.
 - **Music & sound → Lyrics** includes **Search all languages automatically**. Turn this on for Indonesian, Spanish or other languages. The default language filter still protects users who prefer the original three languages. Automatic matching can retry LRCLIB with normalized credits and accented titles. A matching translation can still be chosen when a catalogue returns several editions.
 - Use the mixer button beside the expanded player volume control. The Apps list starts on the current Windows multimedia output. Select **show all** to see sessions on other devices. Playback controls refresh cover art even when the player sends a new image after the track title.
@@ -23,7 +23,7 @@ These desktop changes are available when you [build from source](#build-from-sou
 
 New profiles get a short guide to dock position and everyday widgets. AI setup is optional. **Recommended** is selected initially and keeps the complete daily setup; choosing Music, Productivity or AI intentionally changes the widget selection. **Skip setup** also keeps the current defaults; **Settings > General > Open setup guide** reopens the guide. Upgrades keep existing preferences.
 
-In the compact media panel, open **Media source** and choose **None** to show idle, focus or timer activity without the current music session. Playback continues in the other app. Choose **Auto** to follow the Windows media source again, or select an app directly. This choice lasts until NabyScape exits.
+In the compact media panel, open **Media source** and choose **None** to show idle, focus or timer activity without the current music session. Playback continues in the other app. Choose **Auto** to follow the Windows media source again, or select an app directly. This choice lasts until OpenScape exits.
 
 New profiles check for updates automatically. Automatic downloads start off. Installation waits for **Install and restart**. Existing update preferences are preserved; both switches are available in **Settings > General > Updates**.
 
@@ -37,13 +37,13 @@ In **Widgets & tools**, drag a grip to reorder. Alt+Up / Alt+Down works from the
 
 **Ambience** has its own category. The closed dock can have ambience too; tucked always stays black. **Weather** lets you search a city and choose Celsius or Fahrenheit. The widget keeps its forecast and metrics together in a compact card.
 
-## Get NabyScape
+## Get OpenScape
 
-1. Open the [latest release](https://github.com/BillyNabil/nabyscape/releases/latest). No GitHub account is needed to download.
+1. Open the [latest release](https://github.com/rc9b8hcntp-svg/openscape/releases/latest). No GitHub account is needed to download.
 2. Choose **x64** for Intel or AMD, or **ARM64** for Windows on ARM. Download the matching Setup executable and run it for your Windows user.
-3. Prefer portable use? Download the matching **Portable.zip**, extract it, and run **NabyScape.exe**.
+3. Prefer portable use? Download the matching **Portable.zip**, extract it, and run **OpenScape.exe**.
 
-Each release includes **SHA256SUMS** for verifying the downloads. For development builds, use the [Windows build workflow](https://github.com/BillyNabil/nabyscape/actions/workflows/windows.yml); downloading its artifacts requires a GitHub account.
+Each release includes **SHA256SUMS** for verifying the downloads. For development builds, use the [Windows build workflow](https://github.com/rc9b8hcntp-svg/openscape/actions/workflows/windows.yml); downloading its artifacts requires a GitHub account.
 
 Packages support Windows 10 build 19041 or later and Windows 11 on x64 or ARM64. Managed native speech packs require an x64 process with AVX2 and FMA. The self-contained build includes the .NET runtime; you do not need an SDK to run it. The current installer is unsigned. Portable use still stores preferences in your Windows user profile.
 
@@ -77,7 +77,7 @@ The release includes the features below. [Release notes](releases/v2.5.0.md) des
 - Settings keeps its custom caption and resize controls, section index, responsive category navigation, schematic examples and independent island preview. Appearance offers **Settings material**: Solid (the original default), Simulated glass (a WPF gradient), Native Mica or Native Acrylic. Mica is an opaque wallpaper/theme-based foundation; Acrylic is a translucent system blur. Native support requires Windows 11 build 22621 or later. High contrast, disabled Windows transparency, energy saver, remote sessions, unsupported APIs or a failed DWM call produce a Solid fallback with requested/actual status. Windows controls the final native appearance. The scene is schematic; examine the Settings window itself for the material. The layered island contour keeps its existing simulated glass; native island hit testing, shaped transparency, animated resize, physical DPI and performance remain unverified. Layout exports and Appearance reset include the independent Settings material; older `luma.layout.v1` profiles still import.
 - Preference reset and local-data migration follow the preservation rules below. Automatic tuck has an adjustable edge, an Always tucked option and a separate manual latch. Manual Hide takes priority over previews and tucking.
 - **Application → Updates** checks official stable releases, verifies compatible downloads and offers a separate explicit install/restart action. See [release and signing limits](RELEASING.md); publishing a release does not remove SmartScreen warnings.
-- **Application → Notifications** routes NabyScape's own Timer, Focus, Downloads, Updates and failure notices to Notch, Windows, Both or Off. Notices expire without a saved history. This does not read other apps' Windows notifications. **Downloads** is on in the recommended setup and infers arrivals from readable files with stable size in one selected folder; it cannot guarantee that a browser has finished. Originals stay in place; folder paths are excluded from layout exports.
+- **Application → Notifications** routes OpenScape's own Timer, Focus, Downloads, Updates and failure notices to Notch, Windows, Both or Off. Notices expire without a saved history. This does not read other apps' Windows notifications. **Downloads** is on in the recommended setup and infers arrivals from readable files with stable size in one selected folder; it cannot guarantee that a browser has finished. Originals stay in place; folder paths are excluded from layout exports.
 - **Focus → Stopwatch** provides Start, Pause, Resume and Reset, shares its persisted session with hover and detached views, and counts elapsed sleep time. **Layout → Display** offers Primary, Selected or Follow cursor; Follow waits 250 ms on another display and defers during island interaction or manual hide. Detached previews remain where placed. Physical mixed-DPI relocation, hotplug and hardware sleep require device testing.
 
 The targeted native fixture checks API/client setup and captures the composed Settings HWND using Windows.Graphics.Capture. WPF-only scene renders cannot prove a native backdrop, and API success alone does not measure blur strength, GPU-present FPS or physical-DPI behavior.
@@ -107,7 +107,7 @@ Controls follow the Windows media sessions exposed by each app. Choose the app i
 
 Choose **Music & sound → Closed media display** for Waveform, Live lyrics, Song title or None. Live lyrics shows one timed line with a short transition and switches to the waveform when lyrics are unavailable, before the first timed line, or during timestamped blank/instrumental sections. Lyrics return at the next vocal line. Instrumental breaks need markers in the LRC data; the app does not infer vocals from the audio. None leaves playback alone and shows idle or the running timer. The media icon separately supports artwork, waveform or None. Countdown, voice and notification feedback keep priority. Waveform animation follows your existing Live animation and Reduce Motion preferences.
 
-Choose Spectrum for frequency bands on the active output, or Amplitude history for session levels. Other sounds on the same output can influence Spectrum. Samples stay in memory and the visualizer does not use the microphone. Optional gentle motion during quiet or unavailable readings is decorative. On main, NabyScape can resolve a browser's hashed media ID through its Windows Apps folder registration. It checks that the audio process uses that exact executable. If there is no match, the meter follows the default output. Muted and zero-volume outputs stay quiet.
+Choose Spectrum for frequency bands on the active output, or Amplitude history for session levels. Other sounds on the same output can influence Spectrum. Samples stay in memory and the visualizer does not use the microphone. Optional gentle motion during quiet or unavailable readings is decorative. On main, OpenScape can resolve a browser's hashed media ID through its Windows Apps folder registration. It checks that the audio process uses that exact executable. If there is no match, the meter follows the default output. Muted and zero-volume outputs stay quiet.
 
 Each waveform bar follows a differently delayed level envelope with quick attack and smooth release, giving the original centered waveform more varied motion. Reduce Motion keeps it still.
 
@@ -121,10 +121,10 @@ Mixer rows control individual Windows audio sessions; multiple sessions for one 
 <summary><strong>Hardware readings, glass, and motion</strong></summary>
 
 - GPU measurements depend on Windows performance counters. Missing readings are labeled unavailable.
-- Temperature/fan readings require an already running LibreHardwareMonitor or OpenHardwareMonitor WMI provider. NabyScape installs no sensor driver.
+- Temperature/fan readings require an already running LibreHardwareMonitor or OpenHardwareMonitor WMI provider. OpenScape installs no sensor driver.
 - Brightness feedback requires supported Windows events. There is no brightness slider or DDC/CI support.
 - Battery controls hide on PCs without a battery.
-- Focus mode manages sessions inside NabyScape; it does not change Windows Do Not Disturb.
+- Focus mode manages sessions inside OpenScape; it does not change Windows Do Not Disturb.
 - The glass surface uses WPF gradients, reflections, and artwork tint. It does not capture or blur the desktop.
 - Animation follows the Windows compositor. Callback cadence does not guarantee GPU-present FPS. Reduce Motion disables continuous animation.
 
@@ -133,29 +133,29 @@ Mixer rows control individual Windows audio sessions; multiple sessions for one 
 <details>
 <summary><strong>Local data, clipboard privacy, and upgrading</strong></summary>
 
-No account or cloud service is required. [Local lyrics](#local-lyrics-on-main) can be used offline. Online lyric lookups send track metadata to lyric providers. NabyScape does not upload your music files or local lyrics folder. Preferences, timers, notes, tasks, shortcuts, and calendar events stay on this device. Clipboard history is enabled in the recommended setup. Disabling it clears stored clipboard history and images. File shelf entries refer to the originals.
+No account or cloud service is required. [Local lyrics](#local-lyrics-on-main) can be used offline. Online lyric lookups send track metadata to lyric providers. OpenScape does not upload your music files or local lyrics folder. Preferences, timers, notes, tasks, shortcuts, and calendar events stay on this device. Clipboard history is enabled in the recommended setup. Disabling it clears stored clipboard history and images. File shelf entries refer to the originals.
 
 The optional [AI companion](assistant.md) lives in the top island. Hover its character for a greeting and **Chat here / Talk**, or click it to chat inside the island. AI connections start off; simply hovering never starts a microphone or provider request. If enabled, your chosen messages and explicitly enabled audio/screen context go to your configured provider; approved note-reading can send note contents. With optional [cloud speech](assistant.md#direct-cloud-speech-on-main), the selected recognizer receives microphone samples and a selected cloud voice receives reply text. The wake phrase is recognized locally. Provider keys live in Windows Credential Manager, chat history stays in memory, and screen/control permissions last only for the session. **Back to island** keeps a live conversation running; **Stop**, **Esc**, manual hide or Alt+F4 ends it.
 
-**v2.5.0** stores local content and preferences in `%LOCALAPPDATA%\NabyScape`, migrating legacy LumaIsland data as described below. As of v2.22, new installations use a NabyScape folder and setup can choose another dedicated folder. Silent upgrades retain their registered installation location:
+**v2.5.0** stores local content and preferences in `%LOCALAPPDATA%\OpenScape`, migrating legacy LumaIsland data as described below. As of v2.22, new installations use an OpenScape folder and setup can choose another dedicated folder. Silent upgrades retain their registered installation location:
 
 ```text
-%LOCALAPPDATA%\NabyScape\              v2.5 local preferences and content
+%LOCALAPPDATA%\OpenScape\              v2.5 local preferences and content
 %LOCALAPPDATA%\LumaIsland\             v2.4.2 data; preserved legacy copy after v2.5 migration
-%LOCALAPPDATA%\Programs\NabyScape\     Default per-user installation
+%LOCALAPPDATA%\Programs\OpenScape\     Default per-user installation
 %LOCALAPPDATA%\Programs\LumaIsland\    Legacy installation (preserved by silent updates)
 luma.layout.v1                         Existing layout-profile format
 ```
 
-The executable, Start Menu shortcut, app display name, and enabled startup entry use **NabyScape**. Updates recognize previous app names and preserve settings, local content, and startup state. Internal single-instance and uninstall registration identifiers remain compatible.
+The executable, Start Menu shortcut, app display name, and enabled startup entry use **OpenScape**. Updates recognize previous app names and preserve settings, local content, and startup state. Internal single-instance and uninstall registration identifiers remain compatible.
 
-**v2.5.0:** on first launch, migration copies legacy data into a sibling staging folder, validates JSON and clipboard-image references, then activates the complete copy with a directory rename. External shelf, shortcut and activity targets stay unchanged. If both data folders exist, NabyScape uses its own folder and warns you to review the legacy copy. If migration fails, it uses the legacy folder with a warning; fix the reported permissions or invalid file and restart to retry. Failed staging folders are kept for review and are never loaded as active data.
+**v2.5.0:** on first launch, migration copies legacy data into a sibling staging folder, validates JSON and clipboard-image references, then activates the complete copy with a directory rename. External shelf, shortcut and activity targets stay unchanged. If both data folders exist, OpenScape uses its own folder and warns you to review the legacy copy. If migration fails, it uses the legacy folder with a warning; fix the reported permissions or invalid file and restart to retry. Failed staging folders are kept for review and are never loaded as active data.
 
 **v2.5.0 — Application → Reset preferences** offers a category chooser, Reset this category, Reset all preferences and Restore last preference backup. A confirmation describes the affected values. Reset writes a preference backup before changing settings; backup failures abort the reset. Reset and restore preserve startup, clipboard capture/history, shortcuts, Notes, Tasks, shelf, calendar and activity targets. Restore applies preference categories only, so it cannot re-enable clipboard capture or startup from an old backup.
 
 **Show & hide → Automatic tucking** offers Always tucked and an edge height from 0 to 12 DIP (2 DIP in the recommended setup). Fullscreen and maximized rules keep their previous defaults. The configurable `Ctrl+Alt+T` shortcut, tray action and command action toggle a manual tuck latch; the second toggle releases it to automatic rules. Hover reveals a preview without taking focus. Manual Hide stays fully hidden, including when the tuck shortcut is used. Settings reports conflicts between the panel, visibility and tuck shortcuts and failures to register a shortcut already used by another app.
 
-Uninstall through **Windows Settings → Apps → Installed apps → NabyScape**. Full cleanup is selected by default. Uncheck it to keep your data for a reinstall. The current installer is unsigned.
+Uninstall through **Windows Settings → Apps → Installed apps → OpenScape**. Full cleanup is selected by default. Uncheck it to keep your data for a reinstall. The current installer is unsigned.
 
 </details>
 
@@ -163,11 +163,11 @@ Uninstall through **Windows Settings → Apps → Installed apps → NabyScape**
 
 You need **Windows 11 x64 or ARM64** and **.NET SDK 10**. Publish for `win-x64` or `win-arm64` as appropriate. Do not run an ARM64 executable on an x64 host.
 
-Open [`NabyScape.slnx`](../NabyScape.slnx) in your IDE, or run `dotnet build NabyScape.slnx -c Release` from the repository root. The app project is [`src/NabyScape/NabyScape.csproj`](../src/NabyScape/NabyScape.csproj). The root build script publishes the standalone distribution and runs checks as before.
+Open [`OpenScape.slnx`](../OpenScape.slnx) in your IDE, or run `dotnet build OpenScape.slnx -c Release` from the repository root. The app project is [`src/OpenScape/OpenScape.csproj`](../src/OpenScape/OpenScape.csproj). The root build script publishes the standalone distribution and runs checks as before.
 
 ```powershell
-git clone https://github.com/BillyNabil/nabyscape.git
-cd nabyscape
+git clone https://github.com/rc9b8hcntp-svg/openscape.git
+cd openscape
 
 # Publish the app and installer, then run logic checks.
 .\build.ps1
@@ -186,14 +186,14 @@ Logic checks cover persistence, profile compatibility, audio fixtures, layout, t
 
 Desktop diagnostics use an isolated profile and a muted publisher. They do not change daily playback, routing, microphone state, or clipboard contents. A keep-awake test briefly prevents automatic sleep. Physical hot-plug, other DPI configurations, cross-app drops, hardware volume changes, clipboard-busy behavior, and battery transitions still need device-specific checks.
 
-Performance workloads use a deterministic local media fixture and the same animation and frame-rate settings as the app. Quit other NabyScape instances first:
+Performance workloads use a deterministic local media fixture and the same animation and frame-rate settings as the app. Quit other OpenScape instances first:
 
 ```powershell
 # Demand-driven sampling, editor retention, and window lifecycle checks.
-.\artifacts\NabyScape.exe --diagnostics "$PWD\artifacts\performance-checks" --performance-checks-only
+.\artifacts\OpenScape.exe --diagnostics "$PWD\artifacts\performance-checks" --performance-checks-only
 
 # Fourteen scenes, three repetitions, 60 seconds per scene, then 100 window cycles.
-.\artifacts\NabyScape.exe --diagnostics "$PWD\artifacts\performance" --performance-benchmark
+.\artifacts\OpenScape.exe --diagnostics "$PWD\artifacts\performance" --performance-benchmark
 ```
 
 See the [local v2.4.2 performance verification](performance-2.4.2.md) for measured comparisons, app captures, raw runs, and limitations.
@@ -215,7 +215,7 @@ The benchmark writes `performance.json`, `retention.json`, progress, and screens
 
 ## Source layout
 
-The repository root contains the solution, build entry point and project documentation. Application code lives under `src/NabyScape/`:
+The repository root contains the solution, build entry point and project documentation. Application code lives under `src/OpenScape/`:
 
 | Directory | Responsibility |
 | --- | --- |
@@ -238,13 +238,13 @@ The repository root contains the solution, build entry point and project documen
 
 ## Contribute
 
-Found a bug or have a feature idea? [Open an issue](https://github.com/BillyNabil/nabyscape/issues) with your Windows version, app version, and steps to reproduce it. Screenshots are helpful; remove personal content before sharing them.
+Found a bug or have a feature idea? [Open an issue](https://github.com/rc9b8hcntp-svg/openscape/issues) with your Windows version, app version, and steps to reproduce it. Screenshots are helpful; remove personal content before sharing them.
 
 See [the roadmap](roadmap.md) for implemented capabilities and proposed additions. NotchNook and Vorssaint are feature references; their assets and implementations are not bundled.
 
 ## License
 
-NabyScape is available under the [MIT License](../LICENSE). Copyright (c) 2026 BillyNabil.
+OpenScape is available under the [MIT License](../LICENSE). Copyright (c) 2026 BillyNabil.
 
 Dependency notices: [NAudio](../licenses/NAudio-LICENSE.txt), [Lucide](../licenses/LUCIDE-LICENSE.txt), [.NET](../licenses/DOTNET-LICENSE.txt), and [.NET third-party components](../licenses/DOTNET-ThirdPartyNotices.txt).
 
@@ -293,16 +293,16 @@ Choose **Test microphone** to see input levels during a four-second check. This 
 
 ### Installation folder (2.22)
 
-Setup includes **Browse…** and a folder field. Select a parent directory and setup adds a dedicated **NabyScape** folder, or type a full path ending in NabyScape. Your account must have write access. Preferences remain in `%LOCALAPPDATA%\NabyScape`, separately from the installed files. Close the running app from its tray menu before updating or moving it.
+Setup includes **Browse…** and a folder field. Select a parent directory and setup adds a dedicated **OpenScape** folder, or type a full path ending in OpenScape. Your account must have write access. Preferences remain in `%LOCALAPPDATA%\OpenScape`, separately from the installed files. Close the running app from its tray menu before updating or moving it.
 
-For unattended installation: `NabyScape-win-x64-Setup.exe --silent --install-dir "D:\Apps\NabyScape"`. Without `--install-dir`, silent upgrades use the registered folder, including legacy LumaIsland installations. Run interactive setup to move a legacy installation. Uninstall offers complete cleanup by default, including downloaded speech models, local preferences and history, caches and saved API keys. Clear the cleanup checkbox to keep your data. Unrelated files in the chosen install folder and imported models outside NabyScape stay untouched. After restoring a pre-2.22 app into a custom folder, use the latest official setup manually to update it again; that old app cannot discover custom installations.
+For unattended installation: `OpenScape-win-x64-Setup.exe --silent --install-dir "D:\Apps\OpenScape"`. Without `--install-dir`, silent upgrades use the registered folder, including legacy LumaIsland installations. Run interactive setup to move a legacy installation. Uninstall offers complete cleanup by default, including downloaded speech models, local preferences and history, caches and saved API keys. Clear the cleanup checkbox to keep your data. Unrelated files in the chosen install folder and imported models outside OpenScape stay untouched. After restoring a pre-2.22 app into a custom folder, use the latest official setup manually to update it again; that old app cannot discover custom installations.
 
 
 ### Complete uninstall and fresh installation (2.23)
 
-Open **Settings → General → Uninstall NabyScape…**, **Uninstall NabyScape** in Start, or the NabyScape entry in Windows Installed apps. The dialog selects **Also remove my data and downloaded ASR / TTS models** by default. This removes managed speech models and engines, current and preserved legacy profiles, downloaded updates/rollback files, app-specific temporary/runtime caches, history and NabyScape API keys in Windows Credential Manager. Uncheck it to preserve data for a reinstall. For unattended removal, `Uninstall.ps1 -Quiet` performs full cleanup; `-Quiet -KeepData` preserves user data.
+Open **Settings → General → Uninstall OpenScape…**, **Uninstall OpenScape** in Start, or the OpenScape entry in Windows Installed apps. The dialog selects **Also remove my data and downloaded ASR / TTS models** by default. This removes managed speech models and engines, current and preserved legacy profiles, downloaded updates/rollback files, app-specific temporary/runtime caches, history and OpenScape API keys in Windows Credential Manager. Uncheck it to preserve data for a reinstall. For unattended removal, `Uninstall.ps1 -Quiet` performs full cleanup; `-Quiet -KeepData` preserves user data.
 
-Imported model files outside NabyScape and Microsoft/Windows shared runtimes or installed system voices are not app-owned and are kept. Cleanup rejects links and junctions instead of following them into other folders. If it reports a locked file or a linked folder, resolve that issue and retry; it does not report success after a failed deletion.
+Imported model files outside OpenScape and Microsoft/Windows shared runtimes or installed system voices are not app-owned and are kept. Cleanup rejects links and junctions instead of following them into other folders. If it reports a locked file or a linked folder, resolve that issue and retry; it does not report success after a failed deletion.
 
 A reinstall could previously reuse old preferences because uninstall retained the profile. Full cleanup prevents the old LumaIsland profile from being migrated back on the next install. The complete v2.23 factory snapshot covers all persisted preference fields except personal shortcuts; it resets device IDs, location, private paths and transient notification snoozing. New profiles get the same selected daily layout and behavior, including clipboard history, download alerts, lyrics, startup, notification routing/quiet hours and the available Naby companion. The installer exposes startup explicitly; no microphone or account connection is copied. Automatic update checks are on; automatic downloads are off in this snapshot. Existing saved profiles keep their explicit choices on upgrade.
 
@@ -346,4 +346,4 @@ Live voice pauses the microphone while Naby speaks, so open speakers can't make 
 
 **Music & sound → Audio behavior** has **Switch to the app that starts playing** (Auto source follows playback; a hand-picked source stays pinned) and **Exclude browser media sessions**. Players that share no position with Windows, such as Telegram Desktop, show a note instead of a progress bar; the hover preview's progress bar can be clicked or dragged to seek.
 
-NabyScape is free. **General → About NabyScape**, the card at the end of **Start here** and **Support NabyScape** in the tray menu link to Saweria and Ko-fi if you'd like to support development. See [security.md](security.md) for antivirus reports and the network connections each feature makes.
+OpenScape is free. **General → About OpenScape**, the card at the end of **Start here** and **Support OpenScape** in the tray menu link to Saweria and Ko-fi if you'd like to support development. See [security.md](security.md) for antivirus reports and the network connections each feature makes.

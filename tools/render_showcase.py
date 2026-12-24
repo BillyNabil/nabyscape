@@ -69,17 +69,17 @@ def label(img, number, title, subtitle, x, y):
     text(img, (x, y + 91), subtitle, 21, fill=MUTED)
 
 
-logo = Image.open(ROOT / 'src' / 'NabyScape' / 'Assets' / 'island.ico').convert('RGBA')
+logo = Image.open(ROOT / 'src' / 'OpenScape' / 'Assets' / 'island.ico').convert('RGBA')
 # GitHub's social image is separate from the README hero; use its 2:1 format.
 social = backdrop((1280, 640))
 place(social, logo, (64, 56), 46, False)
-text(social, (124, 58), 'NabyScape', 32, True)
+text(social, (124, 58), 'OpenScape', 32, True)
 text(social, (64, 155), 'Your desktop,\nwithin reach.', 74, True)
 text(social, (69, 356), 'Music, quick tools, and system stats.\nA customizable island for Windows 11.', 24, fill=MUTED)
 place(social, Image.open(OUT / 'media-raw.png').convert('RGBA'), (699, 157), 513)
 place(social, Image.open(OUT / 'closed-raw.png').convert('RGBA'), (735, 493), 442)
 text(social, (70, 526), 'OPEN SOURCE  /  LOCAL DATA', 20, True, MUTED)
-text(social, (70, 582), 'github.com/BillyNabil/nabyscape', 20, fill=MUTED)
+text(social, (70, 582), 'github.com/rc9b8hcntp-svg/openscape', 20, fill=MUTED)
 save(social, 'social-preview.png')
 if sys.argv[1] == '--social-only':
     print('Social preview ready:', OUT / 'social-preview.png')
@@ -88,7 +88,7 @@ if sys.argv[1] == '--social-only':
 # A legible repository header with the app itself as the hero.
 hero = backdrop((1600, 1000))
 place(hero, logo, (80, 57), 42, False)
-text(hero, (135, 57), 'NabyScape', 31, True)
+text(hero, (135, 57), 'OpenScape', 31, True)
 text(hero, (83, 173), 'Your desktop,\nwithin reach.', 96, True)
 text(hero, (88, 431), 'Music, quick tools, and a quieter workflow.\nA customizable island for Windows 11.', 29, fill=MUTED)
 text(hero, (88, 554), 'LOCAL DATA  /  OPEN SOURCE  /  WINDOWS 11', 18, True, MUTED)
@@ -130,7 +130,7 @@ for name, title, description in features:
     im = shot(name)
     width = min(650, round(im.width * min(1.17, 500 / im.height)))
     place(poster, im, ((1100 - width) // 2, 190), width)
-    text(poster, (56, 727), 'NabyScape 2.4.2 · Midnight Notch', 18, fill=MUTED)
+    text(poster, (56, 727), 'OpenScape 2.4.2 · Midnight Notch', 18, fill=MUTED)
     save(poster, name + '.png')
 
 for name in ['closed', 'hover-music', 'media']:
@@ -167,7 +167,7 @@ save(perf, 'performance.png')
 # Silent MP4 and GitHub-friendly inline GIF from the actual WPF frame sequence.
 meta = json.loads((SRC / 'chapters.json').read_text(encoding='utf-8-sig'))
 bg = backdrop((1280, 800))
-text(bg, (64, 600), 'NabyScape', 28, True)
+text(bg, (64, 600), 'OpenScape', 28, True)
 text(bg, (64, 650), 'Midnight Notch · Windows 11 · v2.4.2', 20, fill=MUTED)
 text(bg, (64, 746), 'Actual app views · sample media and local content · silent demo', 17, fill=MUTED)
 bg_path = SRC / 'video-background.png'
@@ -187,8 +187,8 @@ filter_path.write_text(';\n'.join(filters), encoding='utf-8')
 subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-i', str(bg_path),
     '-framerate', '30', '-i', str(SRC / 'frames' / '%05d.png'), '-filter_complex_script', str(filter_path),
     '-map', '[out]', '-t', str(meta['frames'] / 30), '-c:v', 'libx264', '-crf', '19', '-preset', 'medium',
-    '-movflags', '+faststart', '-an', str(OUT / 'nabyscape-demo.mp4')], check=True, cwd=SRC)
-subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(OUT / 'nabyscape-demo.mp4'),
+    '-movflags', '+faststart', '-an', str(OUT / 'openscape-demo.mp4')], check=True, cwd=SRC)
+subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(OUT / 'openscape-demo.mp4'),
     '-filter_complex', 'fps=15,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle',
     '-loop', '0', str(OUT / 'demo.gif')], check=True)
 print('Showcase ready:', OUT)

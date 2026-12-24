@@ -1,4 +1,4 @@
-# NabyScape 2.7.9 performance verification
+# OpenScape 2.7.9 performance verification
 
 This is a local measurement report, not a guarantee for every desktop. The comparison uses the published 2.7.8 executable and self-contained 2.7.9 builds on the same 16-logical-core Windows machine, WPF tier 2, 180 Hz monitor and 100% DPI. The fixture uses the same Auto frame policy, dimensions, animation settings and deterministic media signal on both builds. The user's saved performance profile is preserved during installation.
 
@@ -37,7 +37,7 @@ The corrected 2.7.9 installer was installed locally after a clean exit and backu
 Use Windows 11 with support for `PROCESS_MEMORY_COUNTERS_EX2` (September 2023 cumulative update or newer). Run each immutable executable separately, with a fresh output directory, and keep display/settings/workload consistent:
 
 ```powershell
-./tools/Measure-Performance.ps1 -Executable PATH_TO_NabyScape.exe -Directory NEW_OUTPUT_DIRECTORY -Scenarios 'hidden,closed-paused,panel-media' -Runs 2 -Seconds 15
+./tools/Measure-Performance.ps1 -Executable PATH_TO_OpenScape.exe -Directory NEW_OUTPUT_DIRECTORY -Scenarios 'hidden,closed-paused,panel-media' -Runs 2 -Seconds 15
 ```
 
 Add `-Cycles` for the isolated retention diagnostic. It intentionally forces GC only after warmup and after the 100 cycles. Ordinary timed measurements and application runtime do not force GC. Synthetic captures and timings do not exercise live provider billing or microphone/screen sessions.

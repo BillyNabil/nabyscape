@@ -13,29 +13,29 @@ Base: 181e566. Scope: notifications, opt-in download inference, compact file han
 
 ## Verification
 
-Initial `../tools/dotnet/dotnet.exe build src/NabyScape/NabyScape.csproj -c Release --nologo` found a settings helper local to another method; replaced it with an ordinary named ComboBox. Subsequent build succeeded with 0 warnings and 0 errors.
+Initial `../tools/dotnet/dotnet.exe build src/OpenScape/OpenScape.csproj -c Release --nologo` found a settings helper local to another method; replaced it with an ordinary named ComboBox. Subsequent build succeeded with 0 warnings and 0 errors.
 
 `./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory artifacts-stage4-ready` succeeded. Settings validation: all 47 actual section titles registered. Release self-tests: 315 passed, 0 failed. Includes temp-only partial-to-final, growing readable file, exclusive lock delay, repeated change/final rename, cancelled/missing files, startup baseline, nonrecursive burst, reconciliation, candidate cap, folder change/disconnect and disable cleanup; manager routing/toggles/group/cap/timeout/failing Windows delivery; layout exclusion.
 
 After parent granted the desktop slot and gracefully stopped the daily app, executed:
 
 ```powershell
-$stage4Process=Start-Process -FilePath (Join-Path $PWD 'artifacts-stage4-ready/NabyScape.exe') -ArgumentList @('--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-ready/diagnostics')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
+$stage4Process=Start-Process -FilePath (Join-Path $PWD 'artifacts-stage4-ready/OpenScape.exe') -ArgumentList @('--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-ready/diagnostics')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
 ```
 
 Process exit 0; 20 checks passed, 0 failures. Screenshot inspection caught two real defects despite passing behavioral checks: Mac shoulder padding and a duplicated Music label under Timer finished in the Notifications settings scene. Both corrected. Parent restored the daily app during corrected build. Downloads scene and narrow Application layout inspected without overlap.
 
 The second published fixture (`artifacts-stage4-verified`, same launch command with that directory) exited 1: twenty passed and two geometry/hover assertions failed. Screenshot inspection confirmed the product padding/labels were correct. Investigation found fixture assumptions: the fixed 350 ms delay sampled an active 420 ms-configured critically damped spring, and the added minimum-width stage shifted the environment poll while no simulated hover pointer was present. Corrected the fixture, without weakening containment: wait is bounded to 50 observations at 50 ms while `IsAnimating`; actual transformed card bounds, all corners, and twelve-DIP clearance sample points must be within the painted contour. The tucked-hover fixture marks its diagnostic pointer present for the hover.
 
-`../tools/dotnet/dotnet.exe build src/NabyScape/NabyScape.csproj -c Release --nologo` then succeeded: 0 warnings, 0 errors. Parent granted another slot; executed:
+`../tools/dotnet/dotnet.exe build src/OpenScape/OpenScape.csproj -c Release --nologo` then succeeded: 0 warnings, 0 errors. Parent granted another slot; executed:
 
 ```powershell
-$stage4Process=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/NabyScape/bin/Release/net10.0-windows10.0.19041.0/NabyScape.dll')+'"'),'--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-sdk-final')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
+$stage4Process=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/OpenScape/bin/Release/net10.0-windows10.0.19041.0/OpenScape.dll')+'"'),'--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-sdk-final')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
 ```
 
 SDK fixture exit 0: **22 passed, 0 failures**. Report: `artifacts-stage4-sdk-final/integration-report.txt`. Inspected `stage4-download-burst.png`, `stage4-download-minimum.png`, `stage4-tucked.png`, `stage4-settings-notifications.png`, `stage4-settings-downloads.png`, and `stage4-settings-narrow.png`. Both card widths have interior contour padding and contained actions, long names ellipsize, tucked state only has its edge mark, settings examples are distinct and no longer overdraw labels, and narrow controls stay contained. Signalled DIAGNOSTICS EXITED immediately; parent owns daily restoration. No further desktop launches planned.
 
-Final delivery command: `./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory artifacts-stage4-delivery`. Result: **exit 0; Release publish succeeded, 47/47 actual Settings sections registered, 315 self-tests passed, 0 failed.** Published package: `artifacts-stage4-delivery/NabyScape.exe` (and the copied setup artifact, never installed). No compiler warnings/errors. `git diff --cached --check` passed.
+Final delivery command: `./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory artifacts-stage4-delivery`. Result: **exit 0; Release publish succeeded, 47/47 actual Settings sections registered, 315 self-tests passed, 0 failed.** Published package: `artifacts-stage4-delivery/OpenScape.exe` (and the copied setup artifact, never installed). No compiler warnings/errors. `git diff --cached --check` passed.
 
 ## Limits
 
@@ -58,14 +58,14 @@ Addressed both Important findings and the Minor callback finding from `next-stag
 
 ### Commands and results
 
-Working directory for every command below: `C:/Users/billy/Documents/Codex/2026-10-14/ra/work/nabyscape`.
+Working directory for every command below: `C:/Users/billy/Documents/Codex/2026-10-14/ra/work/openscape`.
 
-1. `../tools/dotnet/dotnet.exe build src/NabyScape/NabyScape.csproj -c Release --nologo` succeeded three times during implementation/fixture refinement: **0 warnings, 0 errors** each time.
+1. `../tools/dotnet/dotnet.exe build src/OpenScape/OpenScape.csproj -c Release --nologo` succeeded three times during implementation/fixture refinement: **0 warnings, 0 errors** each time.
 2. SDK self-test command:
 
 ```powershell
 New-Item -ItemType Directory -Force artifacts-stage4-fix-sdk | Out-Null
-$stage4Self=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/NabyScape/bin/Release/net10.0-windows10.0.19041.0/NabyScape.dll')+'"'),'--self-test','--report',('"'+(Join-Path $PWD 'artifacts-stage4-fix-sdk/unit-report.txt')+'"')) -WindowStyle Hidden -PassThru -Wait
+$stage4Self=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/OpenScape/bin/Release/net10.0-windows10.0.19041.0/OpenScape.dll')+'"'),'--self-test','--report',('"'+(Join-Path $PWD 'artifacts-stage4-fix-sdk/unit-report.txt')+'"')) -WindowStyle Hidden -PassThru -Wait
 ```
 
 Exit **1; 315 passed, 1 failed**. The new notification regression test passed. The existing `Updates inspect actual published x64 file version and reject mismatch without executing it` test failed because `Environment.ProcessPath` is the SDK dotnet host when launched this way, whose version differs from the app release. That cross-stage test was left intact; the final single-file test result below is authoritative for the shipped executable.
@@ -73,7 +73,7 @@ Exit **1; 315 passed, 1 failed**. The new notification regression test passed. T
 3. After the parent granted each desktop slot and gracefully stopped the daily app, ran:
 
 ```powershell
-$stage4Fixture=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/NabyScape/bin/Release/net10.0-windows10.0.19041.0/NabyScape.dll')+'"'),'--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-fix-sdk/diagnostics')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
+$stage4Fixture=Start-Process -FilePath (Join-Path $PWD '../tools/dotnet/dotnet.exe') -ArgumentList @(('"'+(Join-Path $PWD 'src/OpenScape/bin/Release/net10.0-windows10.0.19041.0/OpenScape.dll')+'"'),'--diagnostics',('"'+(Join-Path $PWD 'artifacts-stage4-fix-sdk/diagnostics')+'"'),'--stage4-only') -WindowStyle Hidden -PassThru -Wait
 ```
 
 First run exited **1; 30 checks passed, 1 failed**. All nine new regression checks passed. The original combined assertion `hover opens compact completion view without full panel or activation` failed. Because that assertion combined state and foreground identity, this run did not establish which component failed, and its exact cause is unproven. Card actions, geometry and all remaining checks passed.
@@ -84,7 +84,7 @@ Rebuilt with command 1, then repeated command 3 with output directory `artifacts
 
 4. Final delivery command: `./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory artifacts-stage4-fix-delivery`.
 
-Exit **0; Release single-file publish succeeded; 47/47 actual Settings section titles registered; 316 self-tests passed, 0 failed**. The published-x64 version test and new displayed-group test both passed. Package: `artifacts-stage4-fix-delivery/NabyScape.exe`; setup copy was generated but never installed. No build warnings or errors were reported. `git diff --check` passed.
+Exit **0; Release single-file publish succeeded; 47/47 actual Settings section titles registered; 316 self-tests passed, 0 failed**. The published-x64 version test and new displayed-group test both passed. Package: `artifacts-stage4-fix-delivery/OpenScape.exe`; setup copy was generated but never installed. No build warnings or errors were reported. `git diff --check` passed.
 
 ### Remaining limits
 

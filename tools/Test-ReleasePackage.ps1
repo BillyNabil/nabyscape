@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$OutputDirectory,[switch]$ValidateWinGet)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($OutputDirectory)
-$expected=@('NabyScape-win-x64-Setup.exe','NabyScape-win-x64-Portable.zip','NabyScape-win-arm64-Setup.exe','NabyScape-win-arm64-Portable.zip','NabyScape-Notices.zip')
+$expected=@('OpenScape-win-x64-Setup.exe','OpenScape-win-x64-Portable.zip','OpenScape-win-arm64-Setup.exe','OpenScape-win-arm64-Portable.zip','OpenScape-Notices.zip')
 $lines=@(Get-Content -LiteralPath (Join-Path $root 'SHA256SUMS'))
 if ($lines.Count -ne $expected.Count) { throw 'Unexpected checksum entries.' }
 foreach($name in $expected) {
@@ -24,22 +24,22 @@ function Read-PeMachine([IO.Stream]$Stream) {
     } finally { $reader.Dispose() }
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$manifest=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.NabyScape.installer.yaml') -Raw
-$locale=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.NabyScape.locale.en-US.yaml') -Raw
-if ($locale -notmatch '(?m)^PrivacyUrl: https://github[.]com/BillyNabil/nabyscape/blob/main/docs/guide[.]md#compatibility-and-privacy\r?$') { throw 'WinGet must include the product privacy information.' }
+$manifest=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.OpenScape.installer.yaml') -Raw
+$locale=Get-Content -LiteralPath (Join-Path $root 'winget/BillyNabil.OpenScape.locale.en-US.yaml') -Raw
+if ($locale -notmatch '(?m)^PrivacyUrl: https://github[.]com/rc9b8hcntp-svg/openscape/blob/main/docs/guide[.]md#compatibility-and-privacy\r?$') { throw 'WinGet must include the product privacy information.' }
 if ($manifest -notmatch '(?m)^  Silent: --install --silent\r?$' -or $manifest -notmatch '(?m)^  SilentWithProgress: --install --silent\r?$') { throw 'WinGet must explicitly select installer mode.' }
 foreach($architecture in @('x64','arm64')) {
     $rid="win-$architecture"
     $machine=if($architecture -eq 'arm64'){0xAA64}else{0x8664}
-    $setupPath=Join-Path $root "NabyScape-$rid-Setup.exe"
+    $setupPath=Join-Path $root "OpenScape-$rid-Setup.exe"
     $stream=[IO.File]::OpenRead($setupPath)
     try { if ((Read-PeMachine $stream) -ne $machine) { throw "Wrong setup architecture for $rid." } } finally { $stream.Dispose() }
     $setupHash=(Get-FileHash -LiteralPath $setupPath -Algorithm SHA256).Hash
-    $pattern='(?ms)^- Architecture: '+$architecture+'\r?\n  InstallerUrl: [^\r\n]+/NabyScape-'+$rid+'-Setup\.exe\r?\n  InstallerSha256: '+$setupHash+'\r?$'
+    $pattern='(?ms)^- Architecture: '+$architecture+'\r?\n  InstallerUrl: [^\r\n]+/OpenScape-'+$rid+'-Setup\.exe\r?\n  InstallerSha256: '+$setupHash+'\r?$'
     if ($manifest -notmatch $pattern) { throw "WinGet architecture, URL or hash differs for $rid." }
-    $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $root "NabyScape-$rid-Portable.zip"))
+    $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $root "OpenScape-$rid-Portable.zip"))
     try {
-        $entry=$zip.GetEntry('NabyScape.exe')
+        $entry=$zip.GetEntry('OpenScape.exe')
         if (!$entry) { throw "Portable archive has no executable: $rid." }
         $memory=[IO.MemoryStream]::new()
         $content=$entry.Open()
@@ -53,7 +53,7 @@ foreach($architecture in @('x64','arm64')) {
     } finally { $zip.Dispose() }
     Write-Output "PASS $rid setup/portable PE architecture, executable identity and WinGet metadata"
 }
-foreach($name in @('NabyScape-win-x64-Portable.zip','NabyScape-win-arm64-Portable.zip','NabyScape-Notices.zip')) {
+foreach($name in @('OpenScape-win-x64-Portable.zip','OpenScape-win-arm64-Portable.zip','OpenScape-Notices.zip')) {
     $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $root $name))
     try {
         foreach($notice in @('LICENSE','LUCIDE-LICENSE.txt','FLUENT-SYSTEM-ICONS-LICENSE.txt','MANROPE-OFL.txt','NAudio-LICENSE.txt','System.Speech-LICENSE.txt','DOTNET-LICENSE.txt','DOTNET-ThirdPartyNotices.txt','ROMAJI-ThirdPartyNotices.txt','LYRICS-LANGUAGE-LICENSE.txt')) { if (!$zip.GetEntry($notice)) { throw "Missing $notice in $name" } }

@@ -1,10 +1,10 @@
-# Translating NabyScape
+# Translating OpenScape
 
-NabyScape's interface is available in English, Español, Bahasa Indonesia, Русский, Українська and 한국어. Corrections and new languages are welcome, and you don't need to be a programmer: every translation is a plain line of text.
+OpenScape's interface is available in English, Español, Bahasa Indonesia, Русский, Українська and 한국어. Corrections and new languages are welcome, and you don't need to be a programmer: every translation is a plain line of text.
 
 ## Where the strings live
 
-All interface text is in `src/NabyScape/UI/Shared/`:
+All interface text is in `src/OpenScape/UI/Shared/`:
 
 | File | Contains |
 | --- | --- |
@@ -29,7 +29,7 @@ Only the app's own text is translated. Song titles, lyrics, notes, file names, c
 ## Translation rules
 
 - Keep placeholders such as `{0}` and `{1}` exactly as they are. You can move them within the sentence: `"할 일 {1}개 중 {0}개 완료"` is fine. The self-test checks that every translation uses the same placeholders as the English.
-- Don't translate product and service names: NabyScape, Naby, Naby AI, Hermes, Windows, GitHub, Spotify, LRCLIB, Open-Meteo, Claude, Telegram, SHA-256, JSON, API, URL.
+- Don't translate product and service names: OpenScape, Naby, Naby AI, Hermes, Windows, GitHub, Spotify, LRCLIB, Open-Meteo, Claude, Telegram, SHA-256, JSON, API, URL.
 - Keep key names such as `Ctrl+F`, `Shift+Enter` and `Escape` unless your language's Windows uses its own names (Spanish uses `Mayús+Intro`).
 - Keep it short. Sidebar labels and buttons have limited room, so prefer the shortest natural wording. Long text in a sidebar label ends in "…".
 - Use your language's own quotation marks and decimal separator, for example «…» and `0,1` in Russian and Ukrainian.
@@ -54,7 +54,7 @@ Only the app's own text is translated. Song titles, lyrics, notes, file names, c
 
 ## Improve an existing translation
 
-1. Open the language file, for example `src/NabyScape/UI/Shared/LocalizationCatalog.uk.cs`.
+1. Open the language file, for example `src/OpenScape/UI/Shared/LocalizationCatalog.uk.cs`.
 2. Change only the text on the right of `=`.
 3. Open a pull request. If you'd rather not use Git, open an issue that lists the English text, the current translation and your suggestion.
 
@@ -90,7 +90,7 @@ Only the app's own text is translated. Song titles, lyrics, notes, file names, c
    ("de", "Deutsch", German),
    ```
 
-4. Add the code and native name to the two expected lists in the language test in `src/NabyScape/Tests/ProductionFoundationTests.cs`.
+4. Add the code and native name to the two expected lists in the language test in `src/OpenScape/Tests/ProductionFoundationTests.cs`.
 5. Check the script renders. The bundled Manrope font and Segoe UI cover Latin, Cyrillic and Greek. Korean falls back to Malgun Gothic. Other scripts, such as Chinese, Japanese, Arabic or Devanagari, need a Windows font added to the fallback lists. Those lists are `SettingsTheme.Display` and `SettingsTheme.Body`, `Theme.xaml`, `OverlayWindow`, `WelcomeWindow` and `SettingsScene`. Right-to-left layout isn't supported yet.
 
 ## Test your translation
@@ -99,11 +99,11 @@ Build with the .NET 10 SDK on Windows (see the README), then:
 
 ```powershell
 # Logic tests: every key translated, placeholders match. Look for the RESULT line.
-./artifacts/NabyScape.exe --self-test --report ./outputs/report.txt
+./artifacts/OpenScape.exe --self-test --report ./outputs/report.txt
 
 # Render Settings in every language in an isolated profile. Your own settings aren't touched.
 # Saves production-settings-*.png screenshots and checks that sidebar labels and buttons aren't cut off.
-./artifacts/NabyScape.exe --diagnostics ./outputs/languages --isolated-diagnostics --production-ui-only
+./artifacts/OpenScape.exe --diagnostics ./outputs/languages --isolated-diagnostics --production-ui-only
 ```
 
-To try it in the app, open **Settings → General → Language & accessibility**, pick a language and choose **Save language and accessibility**. Then quit NabyScape from the tray icon and reopen it.
+To try it in the app, open **Settings → General → Language & accessibility**, pick a language and choose **Save language and accessibility**. Then quit OpenScape from the tray icon and reopen it.

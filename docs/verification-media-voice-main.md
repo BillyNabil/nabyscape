@@ -8,7 +8,7 @@ Run these commands from the repository root in PowerShell with the .NET 10 SDK. 
 
 ```powershell
 ./build.ps1 -OutputDirectory artifacts
-$exe = (Resolve-Path './artifacts/NabyScape.exe').Path
+$exe = (Resolve-Path './artifacts/OpenScape.exe').Path
 foreach ($name in @('media-session', 'media-footer', 'closed-waveform', 'media-ux', 'notification-center', 'speech-setup', 'voice-layout', 'assistant-presentation', 'news')) {
     $report = Join-Path $PWD "outputs/check-$name"
     $arguments = @('--diagnostics', ('"' + $report + '"'), '--isolated-diagnostics', "--$name-only")
@@ -29,15 +29,15 @@ foreach ($name in @('media-session', 'media-footer', 'closed-waveform', 'media-u
 
 ## Reproduce a browser cover change
 
-Use a test page with an audio element and the [Media Session API](https://developer.mozilla.org/en-US/docs/Web/API/MediaSession/metadata). Keep NabyScape on the same media source throughout. Start with a track and a red cover. Change the title while retaining the old cover, then publish a blue cover 800 ms later. Update the title and publish a green cover. Change just the cover to orange. All four colors should appear without reselecting the player.
+Use a test page with an audio element and the [Media Session API](https://developer.mozilla.org/en-US/docs/Web/API/MediaSession/metadata). Keep OpenScape on the same media source throughout. Start with a track and a red cover. Change the title while retaining the old cover, then publish a blue cover 800 ms later. Update the title and publish a green cover. Change just the cover to orange. All four colors should appear without reselecting the player.
 
-With Zen 1.27b on Windows 11 and a Realtek output, a temporary profile playing a generated 45-second track exposed both delayed and artwork-only changes. NabyScape decoded all four covers. A 50% seek reached 22.50 seconds. The meter initially used the default output. After resolving the browser's registered Windows app ID it read the matching app session. A player that omits duration or disallows seeking still cannot be scrubbed.
+With Zen 1.27b on Windows 11 and a Realtek output, a temporary profile playing a generated 45-second track exposed both delayed and artwork-only changes. OpenScape decoded all four covers. A 50% seek reached 22.50 seconds. The meter initially used the default output. After resolving the browser's registered Windows app ID it read the matching app session. A player that omits duration or disallows seeking still cannot be scrubbed.
 
 ## Local lyrics
 
 Use a temporary music folder with a file named `Artist - Sample.flac` and a timed `Artist - Sample.lrc`. Pick the folder under **Music & sound → Lyrics**. In **Automatic**, confirm the sidecar wins. Move the sidecar out of the test folder and use **Retry lyrics** to check embedded tags. Repeat with a missing title and **Use local lyrics only** on.
 
-The [tests](../src/NabyScape/Tests/LocalLyricsTests.cs) count outgoing HTTP calls using an in-memory handler. They cover malformed tags, duplicate matches, folder changes, cancellation, and online fallback. Additional format checks used short generated MP3, FLAC, Ogg Vorbis, Opus and M4A files with an LRC timestamp at 300 ms. Each returned the expected text and time.
+The [tests](../src/OpenScape/Tests/LocalLyricsTests.cs) count outgoing HTTP calls using an in-memory handler. They cover malformed tags, duplicate matches, folder changes, cancellation, and online fallback. Additional format checks used short generated MP3, FLAC, Ogg Vorbis, Opus and M4A files with an LRC timestamp at 300 ms. Each returned the expected text and time.
 
 ## Voice and privacy
 

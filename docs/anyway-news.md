@@ -1,13 +1,13 @@
 # Anyway News summary
 
-An optional news summary in the NabyScape island. The widget is disabled by
+An optional news summary in the OpenScape island. The widget is disabled by
 default and makes no news requests until you connect it. No account, Telegram
 session or bot token is required.
 
 ## Service ownership and compatibility
 
 This integration is contributed by the maintainer of Anyway News, [@cyxar4uk](https://github.com/cyxar4uk).
-Anyway News is an independently operated service; NabyScape and its maintainer do
+Anyway News is an independently operated service; OpenScape and its maintainer do
 not operate it, curate its news, or guarantee its availability.
 
 The Anyway News maintainer commits to keeping the documented public `/v2/digest`
@@ -15,13 +15,13 @@ and `/v2/integrations/news/sources` field names and types backward-compatible.
 Additive fields may be introduced; incompatible changes will use new versioned
 endpoints. Planned retirement of the existing endpoints or service will be
 announced at least **30 days in advance** through a public issue or documentation
-update in the [NabyScape repository](https://github.com/BillyNabil/nabyscape),
+update in the [OpenScape repository](https://github.com/rc9b8hcntp-svg/openscape),
 including any replacement endpoint.
 This policy does not promise uninterrupted or indefinite service operation.
 
 If the service is unavailable, the widget shows a localized error and retains
 the last summary cached by the current process. A restart clears that cache; an
-offline first launch shows the connection error without stories. Other NabyScape
+offline first launch shows the connection error without stories. Other OpenScape
 features continue working. Users can disconnect, hide the widget, or configure
 another API implementing the documented contract. No account or reading history
 needs to be migrated. Breaking-change versioning and retirement notices are the
@@ -36,7 +36,7 @@ service maintainer's responsibility.
 
 The leading story has a cover and a full headline, followed by three compact
 stories with circular source avatars. Headlines and source notes remain in the
-language supplied by the service; NabyScape controls follow your selected UI
+language supplied by the service; OpenScape controls follow your selected UI
 language. With the standard Anyway endpoint, the footer's **by Anyway News**
 credit opens the mini app, stories open their cards, and **All news** continues
 reading there. When the panel is narrow, the duplicate All news action is hidden;
@@ -58,7 +58,7 @@ Source counts indicate coverage, not independent verification of a story.
 
 Only HTTPS is accepted, except HTTP on loopback for local development. API
 addresses containing credentials, a query or a fragment are rejected. Redirects
-and cookies are disabled. NabyScape does not send Telegram initData, account
+and cookies are disabled. OpenScape does not send Telegram initData, account
 identifiers, API keys or reading history.
 
 While the page is visible, a timer checks the in-memory cache once a minute; a
@@ -66,7 +66,7 @@ summary is fetched at most once every five minutes unless you refresh manually.
 Attempts are separated by at least 15 seconds. Hiding or unloading the page stops
 its timer and cancels pending requests. Summary requests have a 15-second timeout
 and a 1 MiB response limit. A failed refresh leaves the previous summary visible
-with an error message. The displayed time is when NabyScape fetched the summary.
+with an error message. The displayed time is when OpenScape fetched the summary.
 
 Source metadata is fetched in batches of up to 20 IDs and cached for ten minutes,
 with a five-second request timeout and a 256 KiB limit. Avatars and covers must
@@ -77,7 +77,7 @@ circles. No local source catalog is required. All caches last for this process.
 
 Normal HTTP requests reveal the client's network address to the configured
 server, whose operational logging is controlled by its operator. See also
-[NabyScape network connections](security.md#network-connections).
+[OpenScape network connections](security.md#network-connections).
 
 ## API contract
 
@@ -113,7 +113,7 @@ Build on Windows with the .NET 10 SDK:
 
 ```powershell
 ./build.ps1 -OutputDirectory artifacts
-./artifacts/NabyScape.exe --diagnostics ./outputs/news --isolated-diagnostics --news-only
+./artifacts/OpenScape.exe --diagnostics ./outputs/news --isolated-diagnostics --news-only
 ```
 
 The isolated WPF diagnostics use generated sample stories and an in-memory HTTP
@@ -127,5 +127,5 @@ standard live service may add `--news-live`. Live content is not a reproducible
 CI fixture.
 
 Icons are Microsoft Fluent System Icons 20 Regular, pinned in
-`src/NabyScape/Assets/Icons/Fluent/SOURCE.txt`. Their MIT notice is embedded in the
+`src/OpenScape/Assets/Icons/Fluent/SOURCE.txt`. Their MIT notice is embedded in the
 app and included in installed, portable and notices-only release packages.

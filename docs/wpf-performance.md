@@ -1,6 +1,6 @@
 # WPF runtime and hover performance
 
-NabyScape uses one WPF application process. The experimental Native dock, separate
+OpenScape uses one WPF application process. The experimental Native dock, separate
 UI/Core hosts, renderer selector and embedded Native payloads have been removed.
 Local speech workers remain available when their ASR/TTS backend needs them.
 
@@ -80,7 +80,7 @@ child executable are required for real DPI and window-fixture tests:
 
 ```powershell
 ./build.ps1 -Dotnet <dotnet-path> -OutputDirectory <artifact-directory>
-<artifact-directory>/NabyScape.exe --assistant-only --diagnostics <new-report-directory> --hover-responsiveness-only
+<artifact-directory>/OpenScape.exe --assistant-only --diagnostics <new-report-directory> --hover-responsiveness-only
 ```
 
 Related UI suites are `--stage1-only`, `--stage5-only`,

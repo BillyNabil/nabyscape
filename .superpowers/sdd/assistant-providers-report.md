@@ -19,14 +19,14 @@ Verified primary official sources (2026-10-18):
 - LM Studio [OpenAI compatibility](https://lmstudio.ai/docs/developer/openai-compat): localhost:1234/v1/.
 - xAI [Chat Completions](https://docs.x.ai/developers/model-capabilities/legacy/chat-completions): api.x.ai/v1/chat/completions.
 
-Verification: isolated net10.0 harness links only root `AssistantModels.cs` and these three files, outside the repository at `$env:TEMP/nabyscape-provider-verify`. Build succeeded with 0 warnings/errors. All 14 registered fixture tests passed after final changes. Tests cover protocol payloads/parsers and tool round trips; opaque reasoning/signature replay; empty/null/malformed/error bodies; declared and streaming oversized bodies; capability, text/tool-count and ID gates; safe headers and redirect handling; localhost metadata; pre-request and in-flight cancellation; timeout. No full app launch/suite, publish, or API integration test performed (root coordinates those).
+Verification: isolated net10.0 harness links only root `AssistantModels.cs` and these three files, outside the repository at `$env:TEMP/openscape-provider-verify`. Build succeeded with 0 warnings/errors. All 14 registered fixture tests passed after final changes. Tests cover protocol payloads/parsers and tool round trips; opaque reasoning/signature replay; empty/null/malformed/error bodies; declared and streaming oversized bodies; capability, text/tool-count and ID gates; safe headers and redirect handling; localhost metadata; pre-request and in-flight cancellation; timeout. No full app launch/suite, publish, or API integration test performed (root coordinates those).
 
 Commands run from repository root:
 
 ```powershell
-& '..\tools\dotnet\dotnet.exe' build (Join-Path $env:TEMP 'nabyscape-provider-verify\Verify.csproj') --nologo
-& '..\tools\dotnet\dotnet.exe' run --project (Join-Path $env:TEMP 'nabyscape-provider-verify\Verify.csproj') --no-restore
-git diff --check -- src/NabyScape/Features/Assistant/AssistantTransport.cs src/NabyScape/Features/Assistant/AssistantProviderCatalog.cs src/NabyScape/Tests/AssistantProviderTests.cs
+& '..\tools\dotnet\dotnet.exe' build (Join-Path $env:TEMP 'openscape-provider-verify\Verify.csproj') --nologo
+& '..\tools\dotnet\dotnet.exe' run --project (Join-Path $env:TEMP 'openscape-provider-verify\Verify.csproj') --no-restore
+git diff --check -- src/OpenScape/Features/Assistant/AssistantTransport.cs src/OpenScape/Features/Assistant/AssistantProviderCatalog.cs src/OpenScape/Tests/AssistantProviderTests.cs
 ```
 
 Limitations: protocol compatibility does not establish access, pricing, model availability, vision/tool quality, or live voice support. This version has no provider discovery, Azure-specific deployment/auth, OAuth, native built-in tools, files, audio generation, streaming text, Gemini Interactions, or automatic model selection. System proxies and private LAN provider addresses are intentionally unsupported. The injected HTTP fixtures validate mappings and defenses, not provider account compatibility or production DNS/TLS connectivity. Generic custom providers must implement the selected documented protocol/schema; provider errors require the user to check model/settings without exposing their raw response body.

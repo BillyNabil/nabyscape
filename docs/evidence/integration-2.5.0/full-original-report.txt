@@ -247,7 +247,7 @@ PASS  Collapsing the automatic preview re-tucks maximized
 PASS  Manual hide fully removes a tucked island maximized
 PASS  Manual show overrides the current external maximized
 PASS  External maximized does not hide another display
-PASS  Fullscreen rules exclude NabyScape process windows
+PASS  Fullscreen rules exclude OpenScape process windows
 MANUAL  Fullscreen auto-hide UI: fixture could not acquire foreground; detection was checked directly.
 PASS  Overlay returns after fullscreen
 PASS  Overlay remains inside selected monitor \\.\DISPLAY2
@@ -606,7 +606,7 @@ PASS  Settings 2.4.1: Application jump aligns Downloads
 PASS  Settings 2.4.1: Application jump aligns Behavior
 PASS  Settings 2.4.1: Application jump aligns Local storage
 PASS  Settings 2.4.1: Application jump aligns Reset preferences
-PASS  Settings 2.4.1: Application jump aligns About NabyScape
+PASS  Settings 2.4.1: Application jump aligns About OpenScape
 PASS  Settings 2.4.1: Appearance has a section index and contextual illustrations at width 640
 PASS  Settings 2.4.1: Appearance form controls fit at width 640
 PASS  Settings 2.4.1: Appearance section picker navigates the form at width 640

@@ -1,4 +1,4 @@
-# NabyScape 2.7.0 · media and everyday interaction
+# OpenScape 2.7.0 · media and everyday interaction
 
 Historical local Windows candidate, checked on 20 October 2026. These changes ship in v2.7.2 alongside the [compact waveform follow-up](verification-closed-waveform-2.7.1.md) and [clipboard/side-lyrics fixes](verification-scroll-lyrics-2.7.2.md). Counts and captures below describe the original 2.7.0 candidate; the final release has 466 passing logic checks.
 
@@ -60,7 +60,7 @@ Captures use WPF RenderTargetBitmap, including 100%, 150% and 200% rendering sca
 
 ```powershell
 ./tools/Build-Release.ps1 -Tag v2.7.0 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory <new-output-folder>
-./<new-output-folder>/publish/NabyScape.exe --diagnostics <new-diagnostic-folder> --assistant-only --media-ux-only
+./<new-output-folder>/publish/OpenScape.exe --diagnostics <new-diagnostic-folder> --assistant-only --media-ux-only
 ```
 
 Add `--media-ux-sound-probe` only when an audible low-volume test chime is appropriate. Diagnostics use a separate local profile and fixture provider; they do not read a saved API key, send a chat request or execute desktop actions.
