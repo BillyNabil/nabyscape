@@ -60,6 +60,8 @@ public sealed partial class OverlayWindow
             var page=pair.Item1;if(!app.Settings.Widgets.Any(w=>w.Enabled && PageFor(w.Id)==page))continue;
             yield return (pair.Item2,"Open this island page",()=>{CloseCommands();if(app.Settings.CompactLayout)SelectPage(page);});
         }
+        foreach(var custom in app.Pages.All)
+        {var id=CustomPagePrefix+custom.Id;if(app.Settings.CompactLayout)yield return(custom.Title,"Open your custom page",()=>{CloseCommands();SelectPage(id);});}
         if(Settings.ToolNames.Keys.Any(ToolOn))
         {
             foreach(var pair in new[]{("calendar","Calendar"),("awake","Keep awake"),("links","Clean links"),("files","File shelf"),("notes","Notes"),("tasks","Tasks"),("clips","Clipboard")})

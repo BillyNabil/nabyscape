@@ -63,6 +63,7 @@ public sealed partial class App : Application
         Notifications.Post(Settings,notice,overlay?.ManuallyHidden==true,n=>tray?.ShowBalloonTip(4500,n.Title,n.Detail,Forms.ToolTipIcon.Info),DateTimeOffset.UtcNow);
     }
     public Store Store { get; private set; }=null!;
+    internal CustomPageLibrary Pages {get;private set;}=null!;
     internal OfficialUpdates Updates {get;private set;}=null!;
     public Settings Settings { get; private set; }=null!;
     public SessionState Session { get; private set; }=null!;
@@ -99,6 +100,7 @@ public sealed partial class App : Application
         if(Array.Exists(args,a=>a=="--update-handoff")){Environment.ExitCode=UpdateHandoff.Run();return;}
         if(WindowFixture.TryRun(args))return;
         if(Array.Exists(args,a=>a=="--exit")) {try {using var signal=EventWaitHandle.OpenExisting("Local\\LumaIsland.Exit");signal.Set();}catch(WaitHandleCannotBeOpenedException){}return;}
+        if(Array.Exists(args,a=>a=="--page-creator")){PageCreator.Run();return;}
         if(Array.Exists(args,a=>a=="--self-test")) { SelfTests.Run(args);return; }
         if(Array.Exists(args,a=>a=="--install") || Path.GetFileNameWithoutExtension(Environment.ProcessPath!).EndsWith("-Setup",StringComparison.OrdinalIgnoreCase)) { Installer.Run(args);return; }
         new App().Run();
@@ -128,6 +130,7 @@ public sealed partial class App : Application
         Updates=new(Store,Array.Exists(e.Args,a=>a=="--stage3-only")?new Stage3Diagnostics.Network():null,stagingDirectory:diagnosticPath!=null?Path.Combine(Store.DirectoryPath,"updates"):null);
         ApplyAppearance();
         Motion.Configure(Settings);
+        Pages=new(Store.DirectoryPath,Store.Log);
         Session=diagnosticPath==null?Store.Load<SessionState>("session"):new SessionState();Session.Timer??=new();Session.Focus??=new();Session.Stopwatch??=new();Session.Stopwatch.Recover();
         DispatcherUnhandledException+=(_,args)=> { Store.Log(args.Exception);args.Handled=true;Notify("Something went wrong", "The operation failed. Details were saved to errors.log."); };
         Audio=new(Store.Log){SpectrumEnabled=Settings.WaveformSource=="Spectrum"};Media=new(Store.Log);Media.Configure(Settings);Productivity=new(Store,Store.Log,diagnosticPath==null);Productivity.SetClipboardEnabled(Settings.ClipboardHistory);

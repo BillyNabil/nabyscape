@@ -13,13 +13,14 @@ internal static class Installer
 {
     internal static string InstallDirectory=>InstallPaths.Current;
     internal static string ShortcutPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"OpenScape.lnk");
+    internal static string PageCreatorShortcutPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"OpenScape Page Creator.lnk");
     private const string UninstallKey=InstallPaths.RegistryKey;
     public static void Run(string[] args)
     {
         bool silent=args.Contains("--silent");
         if(silent)
         {
-            try {string target=InstallPaths.FromArguments(args,InstallDirectory);Install(target);if(args.Contains("--launch"))Launch(target);}
+            try {string target=InstallPaths.FromArguments(args,InstallDirectory);Install(target,pageCreator:args.Contains("--with-page-creator")?true:null);if(args.Contains("--launch"))Launch(target);}
             catch(Exception ex) {File.WriteAllText(Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!,"install-error.txt"),ex.ToString());Environment.ExitCode=1;}
             return;
         }
@@ -28,7 +29,7 @@ internal static class Installer
     }
     internal static Window CreateWindow(string[] args)
     {
-        var window=new Window{Title="Install OpenScape · "+RuntimePlatform.Rid,Width=620,Height=535,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen};
+        var window=new Window{Title="Install OpenScape · "+RuntimePlatform.Rid,Width=620,Height=600,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen};
         window.Icon=System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/island.ico"));window.SourceInitialized+=(_,_)=>Native.DarkTitleBar(window);
         var panel=new StackPanel{Margin=new(36)};panel.Children.Add(UI.Text("OpenScape",36,UI.Brush("#B4F272")));panel.Children.Add(UI.Text("A little space. More possibilities.",15,UI.Muted));
         panel.Children.Add(new Border{Height=26});panel.Children.Add(UI.Text("Music, focus, and your everyday tools — always close.\n\nInstalls for this Windows user only. Choose your folder and startup preference below.",14));
@@ -43,16 +44,18 @@ internal static class Installer
         });DockPanel.SetDock(browse,Dock.Right);row.Children.Add(browse);row.Children.Add(folder);panel.Children.Add(row);
         var state=UI.Text("Choose a location you can write to. Your personal settings are kept separately.",11,UI.Muted);state.Margin=new(0,0,0,12);panel.Children.Add(state);
         var startupChoice=new CheckBox{Content="Start OpenScape with Windows",IsChecked=HasSavedPreferences?StartupService.Enabled():FactoryDefaults.Create().AutoStart,Margin=new(0,0,0,8)};panel.Children.Add(startupChoice);
+        var creatorChoice=new CheckBox{Content="Also install Page Creator (optional): make your own island pages",IsChecked=File.Exists(PageCreatorShortcutPath),Margin=new(0,0,0,8)};panel.Children.Add(creatorChoice);
         var launch=new CheckBox{Content="Open OpenScape after installation",IsChecked=true};panel.Children.Add(launch);
         var button=UI.Button("Install OpenScape",()=>{},true);button.Click+=(_,_)=>
         {
             button.IsEnabled=false;
-            try {string target=InstallPaths.Validate(folder.Text.Trim());Install(target,startupChoice.IsChecked==true);if(launch.IsChecked==true)Launch(target);window.Close();}
+            try {string target=InstallPaths.Validate(folder.Text.Trim());Install(target,startupChoice.IsChecked==true,creatorChoice.IsChecked==true);if(launch.IsChecked==true)Launch(target);window.Close();}
             catch(Exception ex) {state.Text="Installation failed: "+ex.Message;button.IsEnabled=true;}
         };panel.Children.Add(button);window.Content=panel;return window;
     }
     private static void Launch(string folder)=>Process.Start(new ProcessStartInfo(Path.Combine(folder,"OpenScape.exe")){UseShellExecute=true});
-    internal static void Install(string? directory=null,bool? startWithWindows=null)
+    // A null page creator choice keeps what is already installed, so silent updates never change it.
+    internal static void Install(string? directory=null,bool? startWithWindows=null,bool? pageCreator=null)
     {
         ValidateArchitecture(Environment.ProcessPath??throw new IOException("Installer executable is unavailable."));
         string previous=InstallDirectory;string target=InstallPaths.Validate(directory??previous);
@@ -88,6 +91,13 @@ internal static class Installer
             object uninstallLink=dynamicShell.CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Uninstall OpenScape.lnk"));
             try{dynamic uninstall=uninstallLink;uninstall.TargetPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\powershell.exe");uninstall.Arguments="-NoProfile -ExecutionPolicy Bypass -File \""+Path.Combine(target,"Uninstall.ps1")+"\"";uninstall.WorkingDirectory=target;uninstall.Description="Remove OpenScape and optionally all downloaded speech models and personal data";uninstall.IconLocation=executable+",0";uninstall.Save();}
             finally{if(Marshal.IsComObject(uninstallLink))Marshal.FinalReleaseComObject(uninstallLink);}
+            if(pageCreator??File.Exists(PageCreatorShortcutPath))
+            {
+                object creatorLink=dynamicShell.CreateShortcut(PageCreatorShortcutPath);
+                try{dynamic creator=creatorLink;creator.TargetPath=executable;creator.Arguments="--page-creator";creator.WorkingDirectory=target;creator.Description="Create your own OpenScape island pages";creator.IconLocation=executable+",0";creator.Save();}
+                finally{if(Marshal.IsComObject(creatorLink))Marshal.FinalReleaseComObject(creatorLink);}
+            }
+            else File.Delete(PageCreatorShortcutPath);
             foreach(string legacyName in new[]{"Luma Island.lnk","BillyNabila Island.lnk"})
             {
             string legacyShortcut=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),legacyName);

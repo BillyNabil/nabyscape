@@ -41,7 +41,7 @@ public sealed partial class SettingsWindow
         previewFocus.Text=Localization.Text(title);
         (previewMode,previewContent)=title switch
         {
-            "Enabled widgets & order" or "Text and navigation" =>("Panel","Navigation"),
+            "Enabled widgets & order" or "Custom pages" or "Text and navigation" =>("Panel","Navigation"),
             "Hover pages" or "Hover & swipe" or "Hover preview" =>("Hover","Music"),
             "AI companion" =>("Panel","AI"),
             "Individual tools" =>("Panel","Tools"),

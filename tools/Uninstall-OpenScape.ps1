@@ -173,7 +173,7 @@ function Invoke-NabyUninstall {
     $programs=[Environment]::GetFolderPath('Programs')
     $shell=New-Object -ComObject WScript.Shell
     try {
-        foreach ($name in @('OpenScape.lnk','Uninstall OpenScape.lnk','Luma Island.lnk','BillyNabila Island.lnk')) {
+        foreach ($name in @('OpenScape.lnk','Uninstall OpenScape.lnk','OpenScape Page Creator.lnk','Luma Island.lnk','BillyNabila Island.lnk')) {
             $shortcut=Join-Path $programs $name
             if (-not (Test-Path -LiteralPath $shortcut)) { continue }
             $link=$shell.CreateShortcut($shortcut)

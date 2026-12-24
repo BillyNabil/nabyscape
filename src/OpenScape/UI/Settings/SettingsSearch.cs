@@ -19,7 +19,7 @@ public sealed partial class SettingsWindow
     private static string[] CategorySections(string id)=>Category(id).Sections??(id switch
     {
         "Layout"=>new[]{"Display","Dock placement","Move & resize","Closed island","Open panel","Hover preview","Layout profile"},
-        "Content"=>new[]{"Feature usage","Enabled widgets & order","Individual tools","Hover pages","Focus sessions","Stopwatch"},
+        "Content"=>new[]{"Feature usage","Enabled widgets & order","Custom pages","Individual tools","Hover pages","Focus sessions","Stopwatch"},
         "Controls"=>new[]{"Hover & swipe","Panel navigation","Drag to Island","Detachable previews","Closed cover gestures","Notch gestures","Global hotkey"},
         "Audio"=>new[]{"Visualizer","Lyrics","Closed media display","Volume mixer","Waveform source","Live signal","Live feedback","Audio behavior","Header wheel"},
         "System"=>new[]{"Clock","Monitor details"},"Launch"=>new[]{"Launch display","Shortcuts"},"AI"=>new[]{"AI companion","Naby in the dock"},
@@ -54,6 +54,7 @@ public sealed partial class SettingsWindow
         Add("Dock screen edge","Layout","Dock placement","Dock side","position posisi dock pindah kanan kiri atas bawah floating");
         Add("Precise dock position & center","Layout","Move & resize","Horizontal position percent","center tengah pixel piksel presisi precise drag drop position posisi alignment");
         Add("Smooth monitor follow","Layout","Display","Slide smoothly between monitors","monitor screen layar follow cursor kursor smooth animation slide");
+        Add("Import custom pages","Content","Custom pages","","page import creator island personnalisée");
         Add("Drag & reorder widgets","Content","Enabled widgets & order","","drag drop urutan widget reorder susun");
         Add("Hover shows active widgets","Content","Hover pages","Show all active widgets in hover","hover semua widget aktif active preview swipe slide");
         Add("Dock size","Layout","Closed island","Closed width","width height ukuran lebar tinggi compact notch bar resize size");
