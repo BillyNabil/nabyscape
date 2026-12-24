@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="390" viewBox="0 0 1440 390" role="img" aria-labelledby="title desc">
-<title id="title">See NabyScape in motion</title>
+<title id="title">See OpenScape in motion</title>
 <desc id="desc">Play the 29-second silent app tour, recorded in version 2.10.</desc>
 <defs><radialGradient id="light" cx=".9" cy="1" r=".85"><stop stop-color="#47352b"/><stop offset="1" stop-color="#111416"/></radialGradient></defs>
 <rect width="1440" height="390" rx="18" fill="url(#light)"/>

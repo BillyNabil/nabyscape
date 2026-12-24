@@ -36,8 +36,8 @@ Checks cover hover without capture, inline navigation from short widgets and fil
 
 ```powershell
 ./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory ./artifacts-island-ai-2.6.1-verified
-./artifacts-island-ai-2.6.1-verified/NabyScape.exe --background --assistant-only --assistant-island-only --diagnostics ./artifacts-island-ai-2.6.1-verified/diagnostics-island
-./artifacts-island-ai-2.6.1-verified/NabyScape.exe --background --assistant-only --diagnostics ./artifacts-island-ai-2.6.1-verified/diagnostics-companion
+./artifacts-island-ai-2.6.1-verified/OpenScape.exe --background --assistant-only --assistant-island-only --diagnostics ./artifacts-island-ai-2.6.1-verified/diagnostics-island
+./artifacts-island-ai-2.6.1-verified/OpenScape.exe --background --assistant-only --diagnostics ./artifacts-island-ai-2.6.1-verified/diagnostics-companion
 ```
 
 ## Limits

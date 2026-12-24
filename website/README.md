@@ -1,6 +1,6 @@
-# NabyScape website
+# OpenScape website
 
-The [home page](https://nabyscape.vercel.app/) and [searchable guide](https://nabyscape.vercel.app/docs/) are static files. This directory is the entire Vercel deployment. There is no runtime package install, external CDN, analytics, audio capture or provider call.
+The [home page](https://github.com/rc9b8hcntp-svg/openscape) and [searchable guide](https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/guide.md) are static files. This directory is the entire Vercel deployment. There is no runtime package install, external CDN, analytics, audio capture or provider call.
 
 ## Local preview
 
@@ -33,4 +33,4 @@ node tools/check-website.mjs
 
 ## Deployment
 
-The linked Vercel project is `nabyscape`. Its project link stays in the ignored `.vercel/` directory. Production deployment is independent of GitHub. After verifying the project with the Vercel CLI, deploy the contents of `website/` from that directory and check the public home and guide. A site update does not create a desktop release.
+The linked Vercel project is `openscape`. Its project link stays in the ignored `.vercel/` directory. Production deployment is independent of GitHub. After verifying the project with the Vercel CLI, deploy the contents of `website/` from that directory and check the public home and guide. A site update does not create a desktop release.

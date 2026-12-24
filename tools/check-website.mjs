@@ -33,7 +33,7 @@ for (const file of html) {
       if (!idCache.get(file).has(id)) errors.push('Missing accessible target #' + id);
     }
   }
-  for (const [, asset] of source.matchAll(/content="https:\/\/nabyscape\.vercel\.app(\/assets\/[^"]+)"/g)) {
+  for (const [, asset] of source.matchAll(/content="https:\/\/openscape\.vercel\.app(\/assets\/[^"]+)"/g)) {
     if (!fs.existsSync(path.join(root,asset))) errors.push('Missing social preview ' + asset);
   }
   for (const image of source.matchAll(/<img\b[^>]*>/g)) {

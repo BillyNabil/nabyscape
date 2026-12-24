@@ -16,7 +16,7 @@ Commands:
 
 ```powershell
 ./build.ps1 -Dotnet ../tools/dotnet/dotnet.exe -OutputDirectory ./artifacts-assistant-2.6.0-final
-./artifacts-assistant-2.6.0-final/NabyScape.exe --background --assistant-only --diagnostics ./artifacts-assistant-2.6.0-final/diagnostics-ai-verified
+./artifacts-assistant-2.6.0-final/OpenScape.exe --background --assistant-only --diagnostics ./artifacts-assistant-2.6.0-final/diagnostics-ai-verified
 ```
 
 The dedicated diagnostics namespace lets the fixture run beside the daily app without sending its single-instance events or registering its global shortcuts. The profile and credential backend are isolated. No provider API, microphone, speaker playback, desktop screenshot, clipboard data or native input is used by these checks.

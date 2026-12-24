@@ -1,19 +1,19 @@
-# NabyScape feature roadmap
+# OpenScape feature roadmap
 
 Reviewed 16 October 2026. Reference sites: [NotchNook](https://getnotchnook.com/) and [Vorssaint](https://vorssaint.com/). The first batch was approved and implemented in 1.7. Entries in the proposed sequence remain proposals, not scheduled commitments.
 
-NotchNook groups music, calendar/meeting access, notes, tasks, timers, a camera mirror, and a file tray around the notch. Vorssaint offers modular local tools, including clipboard history, a command bar, clean links, keep-awake controls, audio utilities, and optional Dynamic Island activities. These are feature references; NabyScape keeps its own black-glass presentation and implementation.
+NotchNook groups music, calendar/meeting access, notes, tasks, timers, a camera mirror, and a file tray around the notch. Vorssaint offers modular local tools, including clipboard history, a command bar, clean links, keep-awake controls, audio utilities, and optional Dynamic Island activities. These are feature references; OpenScape keeps its own black-glass presentation and implementation.
 
-## Already available in NabyScape 1.7
+## Already available in OpenScape 1.7
 
-| Reference area | NabyScape capability | Current boundary |
+| Reference area | OpenScape capability | Current boundary |
 |---|---|---|
 | Music and live bars | Windows media sessions, transport, seeking, artwork, output-amplitude animation | Depends on the media app's published controls |
 | Timer and focused work | Timer, work/break sessions, deadline persistence | No stopwatch yet |
 | Notes, tasks, shelf | Local notes/checklist and file/folder staging | Shelf stores references |
 | Clipboard | Opt-in local text/image history, pinning, pause, clear | No global paste-as-plain-text shortcut |
 | Audio tools | Master volume, output selection, microphone mute | Per-app/output mixer shipped; no automatic device priority |
-| Quick access | Ordered app/folder/web shortcuts and configurable hotkey | Searchable NabyScape commands and saved shortcuts now available |
+| Quick access | Ordered app/folder/web shortcuts and configurable hotkey | Searchable OpenScape commands and saved shortcuts now available |
 | Live status | CPU/RAM, battery, clock, track/volume/timer previews | No general Windows notification reader |
 
 ## First batch completed in 1.7

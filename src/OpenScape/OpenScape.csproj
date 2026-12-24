@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\island.ico</ApplicationIcon>
+    <AssemblyName>OpenScape</AssemblyName>
+    <RootNamespace>OpenScape</RootNamespace>
+    <Version>2.27.0</Version>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <Title>OpenScape</Title>
+    <Product>OpenScape</Product>
+    <Company>OpenScape</Company>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/rc9b8hcntp-svg/openscape</RepositoryUrl>
+    <!-- WPF owns DPI awareness; WinForms is used only for Screen and NotifyIcon. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <StartupObject>OpenScape.App</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <PackageReference Include="System.Speech" Version="10.0.13" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Lucene.Net.Analysis.Kuromoji" Version="4.8.0-beta00018" />
+    <PackageReference Include="NTextCat" Version="0.3.65" />
+    <Resource Include="Assets\island.ico" />
+    <Resource Include="Assets\anyway-logo.jpg" />
+    <Resource Include="Assets\Icons\Fluent\*.svg" />
+    <EmbeddedResource Include="..\..\licenses\FLUENT-SYSTEM-ICONS-LICENSE.txt" LogicalName="OpenScape.FLUENT-SYSTEM-ICONS-LICENSE.txt" />
+    <Resource Include="Assets\naby-chrome.png" />
+    <Resource Include="Assets\Fonts\Manrope-Medium.ttf" />
+    <Resource Include="Assets\Fonts\Manrope-SemiBold.ttf" />
+    <Resource Include="Assets\Fonts\Manrope-Bold.ttf" />
+    <EmbeddedResource Include="..\..\docs\presets\default-preferences.json" LogicalName="OpenScape.DefaultPreferences.json" />
+    <EmbeddedResource Include="..\..\tools\Uninstall-OpenScape.ps1" LogicalName="OpenScape.Uninstall.ps1" />
+    <EmbeddedResource Include="..\..\docs\presets\default-layout.json" LogicalName="OpenScape.DefaultLayout.json" />
+    <EmbeddedResource Include="..\..\tools\local_voice_server.py" LogicalName="OpenScape.LocalAsrServer" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="OpenScape.LICENSE" />
+    <EmbeddedResource Include="..\..\licenses\NAudio-LICENSE.txt" LogicalName="OpenScape.NAudio-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\licenses\System.Speech-LICENSE.txt" LogicalName="OpenScape.System.Speech-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\licenses\LUCIDE-LICENSE.txt" LogicalName="OpenScape.LUCIDE-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\licenses\MANROPE-OFL.txt" LogicalName="OpenScape.MANROPE-OFL.txt" />
+    <EmbeddedResource Include="..\..\licenses\DOTNET-LICENSE.txt" LogicalName="OpenScape.DOTNET-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\licenses\DOTNET-ThirdPartyNotices.txt" LogicalName="OpenScape.DOTNET-ThirdPartyNotices.txt" />
+    <EmbeddedResource Include="..\..\licenses\ROMAJI-ThirdPartyNotices.txt" LogicalName="OpenScape.ROMAJI-ThirdPartyNotices.txt" />
+    <EmbeddedResource Include="..\..\licenses\LYRICS-LANGUAGE-LICENSE.txt" LogicalName="OpenScape.LYRICS-LANGUAGE-LICENSE.txt" />
+    <EmbeddedResource Include="Assets\lyrics-languages.profile.xml.gz" LogicalName="OpenScape.LyricsLanguages" />
+  </ItemGroup>
+</Project>

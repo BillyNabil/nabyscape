@@ -62,9 +62,9 @@ const seek = one('.seek');
 const elapsed = one('#elapsed');
 const duration = one('#duration');
 const tracks = [
-  { title: 'Afterglow', artist: 'NabyScape', seconds: 240, cover: 'afterglow.webp' },
-  { title: 'Blue Hour', artist: 'NabyScape', seconds: 186, cover: 'twilight.webp' },
-  { title: 'Orbit', artist: 'NabyScape', seconds: 214, cover: 'naby.webp' }
+  { title: 'Afterglow', artist: 'OpenScape', seconds: 240, cover: 'afterglow.webp' },
+  { title: 'Blue Hour', artist: 'OpenScape', seconds: 186, cover: 'twilight.webp' },
+  { title: 'Orbit', artist: 'OpenScape', seconds: 214, cover: 'naby.webp' }
 ];
 let track = 0;
 let playing = !paused;
@@ -206,7 +206,7 @@ const observer = new IntersectionObserver(entries => {
 document.addEventListener('visibilitychange', refreshClocks);
 
 const shots = [
-  ['settings-music-current.png', 'Audio preferences in NabyScape Settings', 'Audio settings · v2.21.1'],
+  ['settings-music-current.png', 'Audio preferences in OpenScape Settings', 'Audio settings · v2.21.1'],
   ['focus-raw.png', 'Timer and Focus controls', 'Focus · v2.10'],
   ['settings-voice-current.png', 'Voice options for Naby', 'Voice settings · v2.21.1'],
   ['settings-home-current.png', 'Start here and the widget setup checklist', 'Start here · v2.26']

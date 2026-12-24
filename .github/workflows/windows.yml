@@ -2,7 +2,7 @@ name: Windows build
 
 on:
   push:
-    branches: [main]
+    branches: [main, ajout-createur-pages]
   pull_request:
   workflow_dispatch:
 
@@ -26,15 +26,15 @@ jobs:
           dotnet-version: 10.0.x
       - name: Publish and run logic checks
         shell: pwsh
-        run: ./build.ps1 -OutputDirectory "$env:RUNNER_TEMP/nabyscape"
+        run: ./build.ps1 -OutputDirectory "$env:RUNNER_TEMP/openscape"
       # Isolated WPF fixtures use generated examples and in-memory credentials.
       - name: Verify news and voice setup without cloud services
         shell: pwsh
         run: |
-          $exe = Join-Path $env:RUNNER_TEMP 'nabyscape/NabyScape.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'openscape/OpenScape.exe'
           foreach ($scenario in @('news', 'speech-setup')) {
             # Keep test profiles, backups and simulated service data out of the app archive.
-            $report = Join-Path $env:RUNNER_TEMP "nabyscape-checks/$scenario"
+            $report = Join-Path $env:RUNNER_TEMP "openscape-checks/$scenario"
             $process = Start-Process -FilePath $exe -ArgumentList @('--diagnostics', ('"' + $report + '"'), '--isolated-diagnostics', "--$scenario-only") -WindowStyle Hidden -PassThru -Wait
             $lines = Get-Content -LiteralPath (Join-Path $report 'integration-report.txt') -ErrorAction Stop
             $lines
@@ -46,6 +46,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: NabyScape-windows-x64
-          path: ${{ runner.temp }}/nabyscape/
+          name: OpenScape-windows-x64
+          path: ${{ runner.temp }}/openscape/
           retention-days: 14

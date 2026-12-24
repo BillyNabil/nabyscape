@@ -1,8 +1,8 @@
-# NabyScape · release 2.10 visual tour
+# OpenScape · release 2.10 visual tour
 
-[Latest silent film](https://github.com/BillyNabil/nabyscape/releases/download/v2.10.0/NabyScape-demo.mp4) · [Repository movie](../Assets/showcase/nabyscape-demo.mp4) · [README](../README.md)
+[Latest silent film](https://github.com/rc9b8hcntp-svg/openscape/raw/main/Assets/showcase/openscape-demo.mp4) · [Repository movie](../Assets/showcase/openscape-demo.mp4) · [README](../README.md)
 
-![Actual NabyScape 2.10 music and compact dock](../Assets/showcase/release-hero.png)
+![Actual OpenScape 2.10 music and compact dock](../Assets/showcase/release-hero.png)
 
 The 29-second film was captured from actual WPF controls using the refreshed Daily Notch default. It includes closed, hover, music, compact Weather, System, Notes, Tasks, Shelf and Calendar views. Settings images are actual 2.10 windows. Browser state buttons switch these captures and do not connect to Windows.
 
@@ -16,9 +16,9 @@ The older images and GIF below remain historical references. Their version label
 
 ## The moving preview
 
-[![Actual app animation: compact, hover, Music, System, Notes, Tasks, Shelf and Calendar](../Assets/showcase/demo.gif)](https://github.com/BillyNabil/nabyscape/releases/download/v2.4.2/NabyScape-demo.mp4)
+[![Actual app animation: compact, hover, Music, System, Notes, Tasks, Shelf and Calendar](../Assets/showcase/demo.gif)](https://github.com/rc9b8hcntp-svg/openscape/raw/main/Assets/showcase/openscape-demo.mp4)
 
-**[26-second MP4, 1280 × 800, silent](https://github.com/BillyNabil/nabyscape/releases/download/v2.4.2/NabyScape-demo.mp4)** · [Historical release copy](https://github.com/BillyNabil/nabyscape/releases/download/v2.4.2/NabyScape-demo.mp4)
+**[26-second MP4, 1280 × 800, silent](https://github.com/rc9b8hcntp-svg/openscape/raw/main/Assets/showcase/openscape-demo.mp4)** · [Historical release copy](https://github.com/rc9b8hcntp-svg/openscape/raw/main/Assets/showcase/openscape-demo.mp4)
 
 | Time | View |
 | --- | --- |
@@ -130,7 +130,7 @@ Choose whether to start with Windows. Open the local storage folder, check versi
 
 ## Use Midnight Notch
 
-Download [Midnight-Notch.json](https://github.com/BillyNabil/nabyscape/releases/download/v2.4.2/Midnight-Notch.json) and choose **Settings → Layout → Layout profile → Import layout**. Export your current layout first if you want an easy way back.
+Download [Midnight-Notch.json](https://github.com/rc9b8hcntp-svg/openscape/releases/download/v2.4.2/Midnight-Notch.json) and choose **Settings → Layout → Layout profile → Import layout**. Export your current layout first if you want an easy way back.
 
 | Preference | Showcase value |
 | --- | --- |
@@ -149,12 +149,12 @@ Dimensions are logical pixels and adapt to available screen space. The profile r
 
 ## Reproduce the captures
 
-Build the app on an interactive Windows desktop and quit any running NabyScape instance first. Use a fresh capture directory. Export your own visual profile from Layout if you want different preferences.
+Build the app on an interactive Windows desktop and quit any running OpenScape instance first. Use a fresh capture directory. Export your own visual profile from Layout if you want different preferences.
 
 ```powershell
 .\build.ps1
 
-.\artifacts\NabyScape.exe --diagnostics "$PWD\artifacts\showcase" --showcase --showcase-layout "$PWD\docs\presets\midnight-notch.json" --background
+.\artifacts\OpenScape.exe --diagnostics "$PWD\artifacts\showcase" --showcase --showcase-layout "$PWD\docs\presets\midnight-notch.json" --background
 
 # Wait for integration-report.txt to report zero failures.
 # Documentation tooling only: Python + Pillow and FFmpeg on PATH.

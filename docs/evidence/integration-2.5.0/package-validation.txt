@@ -1,6 +1,6 @@
 PASS all three release asset SHA-256 hashes independently recomputed
-PASS NabyScape-win-x64-Portable.zip contents and all five notices
-PASS NabyScape-Notices.zip contents and all five notices
+PASS OpenScape-win-x64-Portable.zip contents and all five notices
+PASS OpenScape-Notices.zip contents and all five notices
 PASS WinGet fixture uses the real setup hash
 Manifest validation succeeded.
 PASS portable executable, setup copy and final published executable are byte-identical

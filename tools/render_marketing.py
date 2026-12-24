@@ -44,9 +44,9 @@ def text(img, xy, value, size, bold=False, color='#f3f1ee'):
 
 def banner(size=(1600,900)):
     im=atmosphere(size)
-    logo=Image.open(ROOT/'src/NabyScape/Assets/island.ico').convert('RGBA').resize((42,42),Image.Resampling.LANCZOS)
+    logo=Image.open(ROOT/'src/OpenScape/Assets/island.ico').convert('RGBA').resize((42,42),Image.Resampling.LANCZOS)
     im.alpha_composite(logo,(72,58))
-    text(im,(128,56),'NabyScape',30,True)
+    text(im,(128,56),'OpenScape',30,True)
     text(im,(72,176),'A little space.',90,True)
     text(im,(72,272),'A lot closer.',90,True)
     text(im,(76,421),'Music, system stats and everyday tools.',27,color='#b4becb')
@@ -59,7 +59,7 @@ def banner(size=(1600,900)):
     im.convert('RGB').save(ASSETS/'marketing-hero.png',optimize=True)
     social=atmosphere((1280,640))
     social.alpha_composite(logo,(54,42))
-    text(social,(111,40),'NabyScape',28,True)
+    text(social,(111,40),'OpenScape',28,True)
     text(social,(54,146),'A little space.',68,True)
     text(social,(54,224),'A lot closer.',68,True)
     text(social,(58,342),'Music, system stats and everyday tools.',22,color='#b4becb')
@@ -80,7 +80,7 @@ banner()
 if len(sys.argv)>1:
     target=Path(sys.argv[1]).resolve()/'assets'
     target.mkdir(parents=True,exist_ok=True)
-    for name in ['closed-raw.png','hover-music-raw.png','media-raw.png','marketing-social.png','marketing-video-poster.jpg','nabyscape-demo.mp4']:
+    for name in ['closed-raw.png','hover-music-raw.png','media-raw.png','marketing-social.png','marketing-video-poster.jpg','openscape-demo.mp4']:
         shutil.copy2(ASSETS/name,target/name)
     for name in ['system','tasks','shelf','tools']:
         # Retain the real pixel content; remove only the surrounding historical caption/background.
@@ -110,7 +110,7 @@ if len(sys.argv)>1:
         cut.save(target/(name+'.webp'),quality=92,method=6)
     Image.open(ASSETS/'settings-appearance.png').save(target/'settings.webp',quality=92,method=6)
     Image.open(ROOT/'docs/evidence/integration-2.5.0/native-mica-wgc.jpg').save(target/'settings-source-preview.webp',quality=88,method=6)
-    Image.open(ROOT/'src/NabyScape/Assets/island.ico').convert('RGBA').resize((64,64),Image.Resampling.LANCZOS).save(target/'logo.png')
-    shutil.copy2(ROOT/'src/NabyScape/Assets/island.ico',target/'favicon.ico')
+    Image.open(ROOT/'src/OpenScape/Assets/island.ico').convert('RGBA').resize((64,64),Image.Resampling.LANCZOS).save(target/'logo.png')
+    shutil.copy2(ROOT/'src/OpenScape/Assets/island.ico',target/'favicon.ico')
     shutil.copy2(ROOT/'docs/presets/midnight-notch.json',target/'Midnight-Notch.json')
     print('Marketing assets:',target)

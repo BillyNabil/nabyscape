@@ -18,12 +18,12 @@ For image replies, configure an image-generation or image-search tool in Hermes 
 
 ## Widget page navigation over MCP
 
-NabyScape 2.17 adds a local MCP connector so Hermes can navigate the running island without restoring the old Computer or Actions features.
+OpenScape 2.17 adds a local MCP connector so Hermes can navigate the running island without restoring the old Computer or Actions features.
 
-1. In NabyScape, enable AI and **Widget navigation · AI tools** under Naby AI → Advanced settings.
+1. In OpenScape, enable AI and **Widget navigation · AI tools** under Naby AI → Advanced settings.
 2. Expand **Connect Hermes & other MCP clients**. Choose **Copy Hermes setup** for Windows Hermes, or **Copy WSL setup** for Hermes in WSL on the same PC. WSL requires Windows executable interop.
-3. Merge the copied `nabyscape` server entry under `mcp_servers` in your existing Hermes `config.yaml`. Preserve other MCP servers. The command points to the installed NabyScape executable with `--widget-mcp`; it is not the chat API address.
-4. Restart Hermes or reload its MCP tools. Keep NabyScape running on the same Windows account. Ask Hermes to list NabyScape widget pages, then open Weather or the next page.
+3. Merge the copied `openscape` server entry under `mcp_servers` in your existing Hermes `config.yaml`. Preserve other MCP servers. The command points to the installed OpenScape executable with `--widget-mcp`; it is not the chat API address.
+4. Restart Hermes or reload its MCP tools. Keep OpenScape running on the same Windows account. Ask Hermes to list OpenScape widget pages, then open Weather or the next page.
 
 The connector exposes `naby_list_widget_pages` and `naby_navigate_widget`. The latter accepts a page ID, `next`, or `previous`. It only changes the selected widget page. It never returns widget contents or provides arbitrary app/computer actions. Turning off AI or widget navigation makes these tools unavailable. A stopped app returns an actionable tool error; the connector does not auto-launch it. Refresh/reconnect the MCP server after changing enabled widget pages or the navigation setting.
 
