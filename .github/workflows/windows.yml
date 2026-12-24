@@ -2,7 +2,7 @@ name: Windows build
 
 on:
   push:
-    branches: [main]
+    branches: [main, ajout-createur-pages]
   pull_request:
   workflow_dispatch:
 
